@@ -20,14 +20,14 @@
 html,body{height:100%}
 body{background:#cfe6f6;color:var(--navy);font-family:var(--display);overflow:hidden}
 #wrap{position:relative;height:100%}
-canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+canvas{display:block;width:100%;height:calc(100% - var(--dock));touch-action:manipulation;cursor:pointer}
 .chip{position:absolute;background:var(--chip);border:2px solid var(--navy);padding:.15em .7em;font-size:1.25rem;line-height:1.3;pointer-events:none}
 #status{top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));border-radius:14px 18px 12px 16px;font-weight:700}
 #count{top:calc(12px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));border-radius:16px 12px 18px 14px;font-variant-numeric:tabular-nums}
-#hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));font-size:1.05rem;color:var(--navy);background:var(--chip);border-radius:999px;padding:.1em .9em;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity 1s}
+#hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--dock) + 10px);font-size:1.05rem;color:var(--navy);background:var(--chip);border-radius:999px;padding:.1em .9em;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity 1s}
 #shopBtn{left:max(16px,env(safe-area-inset-left,0px))}
 #playBtn{right:max(16px,env(safe-area-inset-right,0px))}
-#playBtn,#shopBtn{position:absolute;bottom:calc(46px + env(safe-area-inset-bottom,0px));font-family:var(--display);font-weight:700;font-size:1.25rem;color:var(--navy);background:var(--milk);border:2px solid var(--navy);border-radius:16px 12px 18px 14px;padding:.15em .8em;box-shadow:0 3px 0 var(--navy);cursor:pointer}
+#playBtn,#shopBtn{position:absolute;bottom:calc(var(--dock) + 46px);font-family:var(--display);font-weight:700;font-size:1.25rem;color:var(--navy);background:var(--milk);border:2px solid var(--navy);border-radius:16px 12px 18px 14px;padding:.15em .8em;box-shadow:0 3px 0 var(--navy);cursor:pointer}
 #playBtn:active,#shopBtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
 #playBtn:focus-visible,#shopBtn:focus-visible,.buy:focus-visible,#shopClose:focus-visible{outline:3px solid var(--blush);outline-offset:3px}
 #gameLayer{position:absolute;inset:0;background:#e6f2fb;z-index:5}
@@ -48,6 +48,14 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:poi
 .buy{font-family:var(--display);font-weight:700;font-size:1.1rem;color:var(--navy);background:#ffe9a8;border:2px solid var(--navy);border-radius:14px;padding:.15em .7em;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 var(--navy)}
 .buy:disabled{background:#eef1f4;color:#8195a8;border-color:#8195a8;box-shadow:none;cursor:default}
 @media (max-width:420px){.chip{font-size:1.05rem}#hint{font-size:.9rem}}
+/* the home dock: every Korong app is one tap away (the meadow is the home screen) */
+:root{--dock:calc(86px + env(safe-area-inset-bottom,0px))}
+#dock{position:absolute;left:0;right:0;bottom:0;height:var(--dock);box-sizing:border-box;padding:8px max(10px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(10px,env(safe-area-inset-left,0px));
+  background:var(--milk);border-top:2px solid var(--navy);display:flex;justify-content:space-around;align-items:flex-start;z-index:3}
+#dock a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--navy);font-family:var(--display);font-weight:700;font-size:.95rem;width:72px;position:relative}
+#dock img{width:48px;height:48px;border-radius:14px;border:2px solid var(--navy);box-shadow:0 2px 0 var(--navy);background:#fff}
+#dock a:active img{transform:translateY(2px);box-shadow:none}
+#dock a:focus-visible{outline:3px solid var(--blush);outline-offset:3px;border-radius:12px}
 </style>
 
 </head>
@@ -61,7 +69,13 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:poi
   <button id="shopBtn" type="button">상점</button>
   <button id="playBtn" type="button">간식 캐치 하러 가기</button>
   <div id="gameLayer" hidden></div>
-  <div id="shop" hidden role="dialog" aria-label="코롱이네 상점"><div class="sheet"><div class="shopHead"><b>코롱이네 상점</b><button id="shopClose" type="button">닫기</button></div><p id="shopStats"></p><div id="shopList"></div><p style="margin:.9em 0 0;text-align:center"><a href="https://dungsk.github.io/kolong-diary/" style="color:var(--navy);font-weight:700">코롱이 노트 쓰러 가기</a></p></div></div>
+  <div id="shop" hidden role="dialog" aria-label="코롱이네 상점"><div class="sheet"><div class="shopHead"><b>코롱이네 상점</b><button id="shopClose" type="button">닫기</button></div><p id="shopStats"></p><div id="shopList"></div><p style="margin:.9em 0 0;text-align:center;color:#4a6680">일기 쓰기, 산책 습관, 명상을 하면 뼈다귀가 와요</p></div></div>
+  <nav id="dock" aria-label="코롱이 앱">
+    <a href="../kolong-diary/"><img src="../kolong-diary/icon-192.png" alt="">노트</a>
+    <a href="../kolong-walk/"><img src="../kolong-walk/icon-192.png" alt="">산책</a>
+    <a href="../kolong-meditation/"><img src="../kolong-meditation/icon-192.png" alt="">명상</a>
+    <a href="../kolong-timesheet/"><img src="../kolong-timesheet/icon-192.png" alt="">타임시트</a>
+  </nav>
   <div id="hint">코롱이를 누르면 쓰다듬기, 풀밭을 누르면 간식(뼈다귀 2개). 켜 두기만 해도 뼈다귀가 모여요</div>
 </div>
 
@@ -559,7 +573,23 @@ function stepIdle(dt) {
   ID.last = Date.now();
   hudIdle();
 }
-addEventListener('visibilitychange', () => { if (document.hidden) saveIdle(); else applyOffline(); });
+/* bones from the other Korong apps: they leave notes in localStorage (same origin), the meadow collects them */
+function collectBones() {
+  let s; try { s = JSON.parse(localStorage.getItem('kolong-bones')) || {}; } catch (e) { return; }
+  const got = s.pending || [];
+  if (!got.length) return;
+  const n = got.reduce((a, r) => a + (+r.n || 0), 0);
+  s.paid = [...(s.paid || []), ...got.map(r => r.id)].slice(-300); s.pending = [];
+  try { localStorage.setItem('kolong-bones', JSON.stringify(s)); } catch (e) { return; }
+  ID.bones += n; addHappy(Math.min(15, got.length * 3)); saveIdle(); hudIdle(true);
+  const why = [...new Set(got.map(r => String(r.why || '').replace(/ \d+분$/, '')))].slice(0, 3).join(' · ');
+  if (started) { bubble('love', 2.4); popHearts(Math.min(6, 2 + got.length)); }
+  toast(`선물 도착! 뼈다귀 +${n} (${why})`, 5);
+}
+// after the "while you were away" message, if there was one
+const collectSoon = () => setTimeout(collectBones, $('toast').hidden ? 400 : 6200);
+addEventListener('storage', e => { if (e.key === 'kolong-bones') collectBones(); });
+addEventListener('visibilitychange', () => { if (document.hidden) saveIdle(); else { applyOffline(); collectSoon(); } });
 addEventListener('pagehide', saveIdle);
 
 /* shop */
@@ -699,7 +729,7 @@ let last = performance.now(), clock = 0, started = false;
 function frame(now) {
   let rem = Math.min(.5, (now - last) / 1000); last = now;
   boilT += rem; if (boilT > .16) { boil++; boilT = 0; }
-  if (!started) { started = true; K.x = W * .5; K.y = lerp(minY(), maxY(), .55); makeBugs(); if (lv('ball')) placeBall(); applyOffline(); hudIdle(true); decide(); }
+  if (!started) { started = true; K.x = W * .5; K.y = lerp(minY(), maxY(), .55); makeBugs(); if (lv('ball')) placeBall(); applyOffline(); hudIdle(true); decide(); collectSoon(); }
   while (rem > 0) { const dt = Math.min(rem, .04); rem -= dt; step(dt); }
 
   const date = new Date();
