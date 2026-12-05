@@ -1,0 +1,62 @@
+/* Layout: the whole window is the meadow; two soft paper chips float on top (status, counters) and one hint line at the bottom. Single picture-book look; the sky follows the real clock. */
+:root{
+  --navy:#092d4f; --milk:#fffdf8; --blush:#f49ab0; --chip:rgba(255,253,248,.82);
+  --display:'Gaegu','Comic Sans MS',cursive;
+  color-scheme:light;
+}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#cfe6f6;color:var(--navy);font-family:var(--display);overflow:hidden}
+#wrap{position:relative;height:100%}
+canvas{display:block;width:100%;height:calc(100% - var(--dock));touch-action:manipulation;cursor:pointer}
+.chip{position:absolute;background:var(--chip);border:2px solid var(--navy);padding:.15em .7em;font-size:1.25rem;line-height:1.3;pointer-events:none}
+#status{top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));border-radius:14px 18px 12px 16px;font-weight:700}
+#count{top:calc(12px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));border-radius:16px 12px 18px 14px;font-variant-numeric:tabular-nums}
+#hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--dock) + 10px);font-size:1.05rem;color:var(--navy);background:var(--chip);border-radius:999px;padding:.1em .9em;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity 1s}
+#shopBtn{left:max(16px,env(safe-area-inset-left,0px))}
+#playBtn{right:max(16px,env(safe-area-inset-right,0px))}
+#playBtn,#shopBtn{position:absolute;bottom:calc(var(--dock) + 46px);font-family:var(--display);font-weight:700;font-size:1.25rem;color:var(--navy);background:var(--milk);border:2px solid var(--navy);border-radius:16px 12px 18px 14px;padding:.15em .8em;box-shadow:0 3px 0 var(--navy);cursor:pointer}
+#playBtn:active,#shopBtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+#playBtn:focus-visible,#shopBtn:focus-visible,.buy:focus-visible,#shopClose:focus-visible{outline:3px solid var(--blush);outline-offset:3px}
+#gameLayer{position:absolute;inset:0;background:#e6f2fb;z-index:5}
+#gameLayer iframe{border:0;width:100%;height:100%;display:block}
+#happy{top:calc(52px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));border-radius:12px 16px 14px 18px;display:flex;align-items:center;gap:.4em;font-size:1.05rem}
+#happy .bar{width:70px;height:9px;border:1.5px solid var(--navy);border-radius:6px;background:#fff;overflow:hidden}
+#happyBar{display:block;height:100%;background:var(--blush);transition:width .6s}
+#toast{position:absolute;left:50%;transform:translateX(-50%);top:calc(96px + env(safe-area-inset-top,0px));background:var(--milk);border:2px solid var(--navy);border-radius:14px 18px 12px 16px;padding:.3em .9em;font-size:1.15rem;max-width:calc(100% - 32px);box-sizing:border-box;text-align:center;transition:opacity .6s;pointer-events:none;z-index:4;text-wrap:balance}
+#shop,#maps,#decor{position:absolute;inset:0;background:rgba(9,45,79,.28);display:flex;align-items:flex-end;justify-content:center;z-index:6}
+.sheet{background:var(--milk);border:2px solid var(--navy);border-bottom:0;border-radius:22px 22px 0 0;width:min(560px,100%);max-height:72%;overflow:auto;box-sizing:border-box;padding-block:14px calc(18px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.shopHead{display:flex;justify-content:space-between;align-items:center;font-size:1.6rem}
+#shopClose,#mapsClose,#decorClose{font-family:var(--display);font-size:1.15rem;background:none;border:2px solid var(--navy);border-radius:12px;color:var(--navy);padding:0 .6em;cursor:pointer}
+#shopStats{margin:.2em 0 .6em;font-size:1.05rem;color:#4a6680}
+#shopList{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-top:1.5px dashed rgba(9,45,79,.3);padding-top:10px}
+.row>div{min-width:0}
+.row b{font-size:1.35rem}.row .lv{font-size:1rem;color:#4a6680}.row small{display:block;font-size:1rem;color:#4a6680}
+.buy{font-family:var(--display);font-weight:700;font-size:1.1rem;color:var(--navy);background:#ffe9a8;border:2px solid var(--navy);border-radius:14px;padding:.15em .7em;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 var(--navy)}
+.buy:disabled{background:#eef1f4;color:#8195a8;border-color:#8195a8;box-shadow:none;cursor:default}
+@media (max-width:420px){.chip{font-size:1.05rem}#hint{font-size:.9rem}}
+/* the home dock: every Korong app is one tap away (the meadow is the home screen) */
+:root{--dock:calc(86px + env(safe-area-inset-bottom,0px))}
+#dock{position:absolute;left:0;right:0;bottom:0;height:var(--dock);box-sizing:border-box;padding:8px max(10px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(10px,env(safe-area-inset-left,0px));
+  background:var(--milk);border-top:2px solid var(--navy);display:flex;justify-content:space-around;align-items:flex-start;z-index:3}
+#dock a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--navy);font-family:var(--display);font-weight:700;font-size:.92rem;width:64px;position:relative}
+#dock img{width:46px;height:46px;border-radius:14px;border:2px solid var(--navy);box-shadow:0 2px 0 var(--navy);background:#fff}
+#dock a:active img{transform:translateY(2px);box-shadow:none}
+#dock a:focus-visible{outline:3px solid var(--blush);outline-offset:3px;border-radius:12px}
+/* login link inside the shop sheet */
+.acct{margin-top:.9em;padding-top:.8em;border-top:2px dashed rgba(9,45,79,.2);text-align:center}
+.acct p{margin:0 0 .5em;color:#4a6680;font-size:1.05rem}
+.acct .buy{margin:0 .25em}
+/* map button: under the status chip */
+#mapBtn{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));font-family:var(--display);font-weight:700;font-size:1.15rem;color:var(--navy);background:var(--milk);border:2px solid var(--navy);border-radius:14px 18px 12px 16px;padding:.05em .75em;box-shadow:0 3px 0 var(--navy);cursor:pointer}
+#mapBtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+#mapBtn:focus-visible,#mapsClose:focus-visible{outline:3px solid var(--blush);outline-offset:3px}
+#mapsStats,#decorStats{color:#4a6680;margin:.4em 0 .6em;font-size:1.05rem}
+.note{margin:.9em 0 0;text-align:center;color:#4a6680}
+#decorBtn{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));left:calc(max(16px,env(safe-area-inset-left,0px)) + 76px);font-family:var(--display);font-weight:700;font-size:1.15rem;color:var(--navy);background:var(--milk);border:2px solid var(--navy);border-radius:16px 12px 18px 14px;padding:.05em .75em;box-shadow:0 3px 0 var(--navy);cursor:pointer}
+#decorBtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+#decorBtn:focus-visible,#decorClose:focus-visible,#placeCancel:focus-visible{outline:3px solid var(--blush);outline-offset:3px}
+.row .acts{display:flex;gap:6px}
+#placeBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(110px + env(safe-area-inset-top,0px));z-index:5;display:flex;gap:10px;align-items:center;background:var(--milk);border:2px solid var(--navy);border-radius:14px;padding:.25em .4em .25em .9em;font-size:1.15rem;white-space:nowrap;box-shadow:0 3px 0 var(--navy)}
+#placeCancel{font-family:var(--display);font-weight:700;font-size:1.05rem;background:#ffe9a8;border:2px solid var(--navy);border-radius:10px;color:var(--navy);padding:0 .6em;cursor:pointer}
