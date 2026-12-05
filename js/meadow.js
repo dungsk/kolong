@@ -12,13 +12,21 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
-let W = 800, H = 600;
+let W = 800, H = 600, DPR = 1;
 function resize() {
-  const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  const r = cv.getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = Math.max(1, r.width); H = Math.max(1, r.height);
-  cv.width = Math.round(W * d); cv.height = Math.round(H * d);
-  ctx.setTransform(d, 0, 0, d, 0, 0);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   makeScenery();
+}
+// Mobile browsers drop a background tab's canvas and restore it with a reset transform,
+// which drew the meadow at 1x into the top-left of a 2x canvas. Re-measure when that happens.
+cv.addEventListener('contextrestored', resize);
+function refit() { // only when the size really changed, so the flowers don't reshuffle on every return
+  const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  if (cv.width !== Math.round(r.width * d) || cv.height !== Math.round(r.height * d)) resize();
 }
 
 /* hand-drawn line boil */
@@ -527,7 +535,7 @@ function collectBones() {
 // after the "while you were away" message, if there was one
 const collectSoon = () => setTimeout(collectBones, $('toast').hidden ? 400 : 6200);
 addEventListener('storage', e => { if (e.key === 'kolong-bones') collectBones(); });
-addEventListener('visibilitychange', () => { if (document.hidden) saveIdle(); else { applyOffline(); collectSoon(); } });
+addEventListener('visibilitychange', () => { if (document.hidden) saveIdle(); else { refit(); applyOffline(); collectSoon(); } });
 addEventListener('pagehide', saveIdle);
 
 /* shop */
@@ -665,6 +673,7 @@ function step(dt) {
 }
 let last = performance.now(), clock = 0, started = false;
 function frame(now) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); // every frame: a restored or reset context must not shrink the scene
   let rem = Math.min(.5, (now - last) / 1000); last = now;
   boilT += rem; if (boilT > .16) { boil++; boilT = 0; }
   if (!started) { started = true; K.x = W * .5; K.y = lerp(minY(), maxY(), .55); makeBugs(); if (lv('ball')) placeBall(); applyOffline(); hudIdle(true); decide(); collectSoon(); }
