@@ -136,14 +136,17 @@ function noteStat(id, why) {
   else if (id.startsWith('med:')) ID.stats.medMin += +((String(why).match(/(\d+)분/) || [])[1] || 0);
 }
 const progressOf = m => m.goal ? Math.min(ID.stats[m.goal[0]] || 0, m.goal[1]) : 0;
-const isOpen = m => m.id === 'meadow' || ID.owned.includes(m.id) || (m.goal && progressOf(m) >= m.goal[1]);
+// 지금은 모든 지도를 열어 둔다 (사용자 결정 2026-12-05). false로 바꾸면 원래 잠금 조건으로 돌아간다.
+const ALL_OPEN = true;
+const earnedMap = m => m.id === 'meadow' || ID.owned.includes(m.id) || (m.goal && progressOf(m) >= m.goal[1]);
+const isOpen = m => ALL_OPEN || earnedMap(m);
 // called by collectBones() in meadow.js for each reward that arrives
 function mapsNoteRewards(got) {
-  const before = MAP_LIST.filter(isOpen).length;
+  const before = MAP_LIST.filter(earnedMap).length;
   for (const r of got) noteStat(r.id, r.why);
-  const now = MAP_LIST.filter(m => isOpen(m) && !ID.owned.includes(m.id) && m.id !== 'meadow');
+  const now = MAP_LIST.filter(m => earnedMap(m) && !ID.owned.includes(m.id) && m.id !== 'meadow');
   for (const m of now) ID.owned.push(m.id); // achievements become owned, so they reach the other devices too
-  if (MAP_LIST.filter(isOpen).length > before) setTimeout(() => toast(`새 지도가 열렸어요: ${now.map(m => m.name).join(', ')}`, 4), 5500);
+  if (!ALL_OPEN && MAP_LIST.filter(earnedMap).length > before) setTimeout(() => toast(`새 지도가 열렸어요: ${now.map(m => m.name).join(', ')}`, 4), 5500);
 }
 
 function useMap(id) {
