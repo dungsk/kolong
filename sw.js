@@ -3,7 +3,7 @@
 // Network first for our own files (revalidated, so a phone never keeps an old css/js), the cached copy when offline.
 // Only our own old caches are deleted: the sibling apps share this origin's cache storage.
 // No precache list: the meadow loads many sprites and parts, what was opened once is what works offline.
-const CACHE = 'kolong-meadow-v2';
+const CACHE = 'kolong-meadow-v3';
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html']))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
