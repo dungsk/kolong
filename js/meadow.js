@@ -568,7 +568,17 @@ function syncIdle() {
   let stored; try { stored = JSON.parse(localStorage.getItem('korong-idle')); } catch (e) { return; }
   if (stored) { Object.assign(ID, core.mergeWallet(ID, stored)); wallet(); }
 }
-function saveIdle() { syncIdle(); ID.last = Date.now(); try { localStorage.setItem('korong-idle', JSON.stringify(ID)); } catch (e) {} LINK.commit(false); }
+// Tabs take turns on the wallet: read latest, merge, write in one synchronous step inside a Web Lock (none: run straight).
+// pagehide cannot wait for a lock, so it writes at once.
+function walletTurn(fn, now) {
+  if (now || !navigator.locks) return Promise.resolve(fn());
+  return navigator.locks.request('kolong-wallet', fn).catch(() => null);
+}
+function writeIdle() { ID.last = Date.now(); try { Object.assign(ID, core.saveWallet(localStorage, ID)); wallet(); } catch (e) {} LINK.commit(false); }
+function saveIdle(e) {
+  if (!core) { import('./core.js').then(() => saveIdle()); return; } // never write without merging the stored wallet
+  walletTurn(writeIdle, e?.type === 'pagehide');
+}
 function addHappy(n) { ID.happy = clamp(ID.happy + n, 0, 100); }
 
 function fmtDur(sec) {
@@ -622,19 +632,24 @@ function stepIdle(dt) {
 // The classic meadow, maps and decor scripts share bindings, so load the testable module with import().
 const meadowCore = import('./core.js').then(m => core = m);
 async function collectBones() {
-  const { rewardReaction, applyRewards } = await meadowCore;
-  // read both again (memory may be behind another tab); from here on it is synchronous
-  let s; try { s = JSON.parse(localStorage.getItem('kolong-bones')) || {}; } catch (e) { return; }
-  if (!Array.isArray(s.pending) || !s.pending.length) return;
-  syncIdle();
-  const r = applyRewards(ID, s), got = r.gained;
-  if (got.length) {
-    // one wallet write settles the bones and their ids; if it fails the queue stays and a later run pays
-    try { localStorage.setItem('korong-idle', JSON.stringify({ ...r.wallet, last: Date.now() })); } catch (e) { return; }
-    Object.assign(ID, r.wallet); wallet();
-  }
-  try { localStorage.setItem('kolong-bones', JSON.stringify(r.ledger)); } catch (e) {} // the wallet already holds the ids
-  if (!got.length) return;
+  const { rewardReaction, applyRewards, prunePending } = await meadowCore;
+  const got = await walletTurn(() => {
+    // read both again (memory may be behind another tab); from here on it is synchronous
+    let s; try { s = JSON.parse(localStorage.getItem('kolong-bones')) || {}; } catch (e) { return []; }
+    if (!Array.isArray(s.pending) || !s.pending.length) return [];
+    syncIdle();
+    const r = applyRewards(ID, s);
+    if (r.gained.length) {
+      // one wallet write settles the bones and their ids; if it fails the queue stays and a later run pays
+      try { localStorage.setItem('korong-idle', JSON.stringify({ ...r.wallet, last: Date.now() })); } catch (e) { return []; }
+      Object.assign(ID, r.wallet); wallet();
+    }
+    // prune the latest ledger, not the snapshot: ids another tab queued meanwhile stay pending
+    let latest; try { latest = JSON.parse(localStorage.getItem('kolong-bones')) || {}; } catch (e) { latest = s; }
+    try { localStorage.setItem('kolong-bones', JSON.stringify(prunePending(latest, Object.keys(ID.paid || {})))); } catch (e) {}
+    return r.gained;
+  });
+  if (!got || !got.length) return;
   const n = got.reduce((a, x) => a + (+x.n || 0), 0);
   addHappy(Math.min(15, got.length * 3)); mapsNoteRewards(got); saveIdle(); hudIdle(true);
   const why = [...new Set(got.map(r => String(r.why || '').replace(/ \d+분$/, '')))].slice(0, 3).join(' · ');

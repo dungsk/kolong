@@ -71,6 +71,22 @@ export function mergeWallet(mine, stored) {
   }
   return { ...mine, earned, paid: trimPaid(paid) };
 }
+// Read the latest stored wallet, merge it into ours and write, with no await in between.
+// Returns the merged wallet so memory takes another tab's paid rewards too. Throws if the write fails.
+export function saveWallet(storage, mine, key = 'korong-idle') {
+  let stored = null; try { stored = JSON.parse(storage.getItem(key)); } catch (e) {}
+  const merged = stored ? mergeWallet(mine, stored) : mine;
+  storage.setItem(key, JSON.stringify(merged));
+  return merged;
+}
+// Clear from the latest ledger only the ids the wallet holds (or the ledger already marks paid).
+// Anything another tab queued meanwhile stays pending for the next run.
+export function prunePending(ledger, paidIds) {
+  const ids = new Set([...(ledger.paid || []), ...paidIds]);
+  const pending = (Array.isArray(ledger.pending) ? ledger.pending : [])
+    .filter(r => typeof r?.id === 'string' && !ids.has(r.id));
+  return { ...ledger, paid: [...ids].slice(-PAID_KEEP), pending };
+}
 
 /* ---------- sync: a collection is split into Drive files by fileOf(key, value) ---------- */
 export function itemsOfFile(map, f, fileOf) { const o = {}; for (const k in map) if (fileOf(k, map[k]) === f) o[k] = map[k]; return o; }

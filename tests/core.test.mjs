@@ -108,3 +108,28 @@ test('different rewards added at the same time are all kept', () => {
   assert.equal(r.wallet.earned, 108);
   assert.deepEqual(r.ledger.pending, []);
 });
+
+// verify-report-4: the two lost-update races
+const mem = (o = {}) => ({ o, getItem: k => (k in o ? o[k] : null), setItem(k, v) { this.o[k] = String(v); } });
+
+test('stale tab B saving after tab A paid a reward keeps the +5', () => {
+  const store = mem({ 'korong-idle': JSON.stringify(wal(100)) });
+  const B = JSON.parse(store.getItem('korong-idle')); // B read before A paid
+  const A = C.applyRewards(wal(100), led([R('walk:a', 5)])).wallet;
+  store.setItem('korong-idle', JSON.stringify(A)); // A pays and clears the ledger
+  const saved = C.saveWallet(store, { ...B, earned: B.earned + 2 }); // B earned 2 idle bones meanwhile
+  const out = JSON.parse(store.getItem('korong-idle'));
+  assert.equal(out.earned, 107);
+  assert.equal(out.paid['walk:a'], 5);
+  assert.equal(saved.earned, 107, 'memory takes the increment too');
+});
+
+test('an id queued while collecting stays pending: only paid ids are pruned', () => {
+  const snap = led([R('walk:a', 5)]);
+  const r = C.applyRewards(wal(100), snap);
+  const latest = led([R('walk:a', 5), R('diary:b', 3)]); // another tab added b after the snapshot
+  const pruned = C.prunePending(latest, Object.keys(r.wallet.paid));
+  assert.deepEqual(pruned.pending.map(x => x.id), ['diary:b']);
+  assert.ok(pruned.paid.includes('walk:a'));
+  assert.equal(C.applyRewards(r.wallet, pruned).wallet.earned, 108, 'the next run pays b');
+});
