@@ -1,5 +1,15 @@
-// the original Korong drawings, never redrawn (see CLAUDE.md)
-const SP = Object.fromEntries(["front", "back", "side", "side2", "surprised", "main", "main-hearts", "lying", "lying-small", "love", "curious", "pout", "sulky", "mung", "tired", "default"].map(n => [n, `sprites/${n}.webp`]));
+// Original drawings.
+const PET_FACES = [
+  ['main-hearts', '쓰다듬어 줘서 활짝!'],
+  ['main', '한 번 더 쓰다듬어 줄래?'],
+  ['curious', '손을 따라 고개를 갸웃했어!'],
+  ['surprised', '간질간질!'],
+  ['main-hearts', '기분 최고'],
+];
+const SP = Object.fromEntries([
+  'front', 'back', 'side', 'side2', 'surprised', 'main', 'main-hearts', 'lying', 'lying-small',
+  'love', 'curious', 'pout', 'sulky', 'mung', 'tired', 'default',
+].map(n => [n, `sprites/${n}.webp`]));
 const IMG = {};
 for (const k in SP) { const i = new Image(); i.src = SP[k]; IMG[k] = i; }
 
@@ -7,6 +17,8 @@ const NAVY = '#092d4f', MILK = '#fffdf8', BLUSH = '#f49ab0';
 const TAU = Math.PI * 2;
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const narrowScreen = matchMedia('(max-width: 420px)');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -35,7 +47,8 @@ function sr(a, b) { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; r
 
 /* meadow geometry: horizon, and the band Korong's feet can stand in */
 const horizon = () => H * .42;
-const minY = () => H * .58, maxY = () => H * .9;
+const minY = () => H * .58;
+const maxY = () => narrowScreen.matches ? Math.max(minY() + 1, Math.min(H * .9, H - 103)) : H * .9;
 const depth = y => clamp((y - minY()) / (maxY() - minY()), 0, 1);
 const scaleAt = y => lerp(.72, 1.08, depth(y));
 const baseH = () => clamp(Math.min(H * .24, W * .3), 90, 190);
@@ -179,9 +192,9 @@ function drawBugs(t, night) {
 }
 
 /* ---------- Korong ---------- */
-const K = { dir: -1, x: 0, y: 0, tx: 0, ty: 0, state: 'idle', t: 2, pop: 0, walk: 0, mvx: 0, mvy: 0, bubble: null, sleepy: 0, target: null };
+const K = { dir: -1, x: 0, y: 0, tx: 0, ty: 0, state: 'idle', t: 2, pop: 0, walk: 0, mvx: 0, mvy: 0, bubble: null, sleepy: 0, target: null, reaction: null, jump: 0, landing: 0 };
 let treats = [], hearts = [], zz = [], nextId = 1;
-const S = { pets: 0, treats: 0, day: '' };
+const S = { pets: 0, treats: 0, day: '', greeted: false };
 function today() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 try { const s = JSON.parse(localStorage.getItem('korong-meadow') || '{}'); if (s.day === today()) Object.assign(S, s); } catch (e) {}
 S.day = today();
@@ -191,19 +204,55 @@ save();
 function bubble(name, secs) { K.bubble = { name, t: secs, max: secs }; }
 function isNight() { const h = new Date().getHours(); return h < 6 || h >= 21; }
 
+const reactions = [];
+function showReaction(reaction) {
+  K.reaction = reaction;
+  K.mvx = K.mvy = 0;
+  setState('react', 3.1);
+  $('status').textContent = reaction.line;
+  bubble(reaction.face, 2.9);
+  if (reaction.hop && !reduceMotion.matches) K.jump = 1;
+  popHearts(reaction.hearts);
+}
+
+function greet(awaySince) {
+  const day = today();
+  if (S.day !== day) Object.assign(S, { day, pets: 0, treats: 0, greeted: false });
+  const first = !S.greeted;
+  const missed = awaySince > 0 && Date.now() - awaySince >= 3600000;
+  if (!first && !missed) return false;
+  S.greeted = true;
+  save();
+  showReaction({
+    pose: missed ? 'main' : 'main-hearts', face: 'love',
+    line: first && missed ? '오늘도 왔구나! 보고 싶었어'
+      : missed ? '다시 왔구나! 보고 싶었어' : '오늘도 왔구나! 반가워',
+    hearts: missed ? 3 : 2, hop: missed,
+  });
+  return true;
+}
+
 const STATUS = {
   idle: '코롱이가 바람 쐬는 중', wander: '코롱이 산책 중', sniff: '꽃 냄새 맡는 중', chase: '나비 쫓는 중',
   toBowl: '밥 먹으러 가는 중', toHouse: '집으로 터벅터벅', toBall: '공놀이 중', lie: '뒹굴뒹굴', sniffG: '킁킁 냄새 맡는 중', zoom: '우다다다!', bow: '놀자! 자세', circle: '빙글빙글 자리 잡는 중', shake: '털털', sleep: '쿨쿨 낮잠 중', eat: '냠냠 간식 먹는 중', toTreat: '간식이다!', pet: '기분 최고', grumpy: '자다 깨서 뾰로통'
 };
-function setState(s, t) {
-  K.state = s; K.t = t;
+function setState(s, t, pose = null) {
+  if (K.state === 'eat' && s !== 'eat') K.eatSrc = '';
+  K.state = s; K.t = t; K.pose = pose;
+  if (s !== 'react') K.reaction = null;
   let txt = STATUS[s];
   if (s === 'sleep' && isNight()) txt = '쿨쿨 꿈나라';
   if (s === 'chase' && isNight()) txt = '반딧불이 구경 중';
-  $('status').textContent = txt;
+  if (txt) $('status').textContent = txt;
 }
 
-function randomSpot() { return { x: rand(W * .1, W * .9), y: rand(minY(), maxY()) }; }
+function randomSpot() {
+  if (reduceMotion.matches) return {
+    x: clamp(K.x + rand(-32, 32), W * .1, W * .9),
+    y: clamp(K.y + rand(-14, 14), minY(), maxY()),
+  };
+  return { x: rand(W * .1, W * .9), y: rand(minY(), maxY()) };
+}
 
 /* ---------- dog brain ---------- */
 // side views as puppets: body, two leg pairs and tail cut from the original drawing (parts/)
@@ -225,7 +274,8 @@ function decide() {
   if (r < (night ? .4 : .12) + K.sleepy * .1) { if (lv('house') && Math.random() < .65) { const h = HOUSE(); K.tx = h.x + baseH() * .75; K.ty = h.y + 10; setState('toHouse', 15); } else { spinI = 0; setState('circle', 1.5); } return; }
   if (r < .45) { const s = randomSpot(); K.tx = s.x; K.ty = s.y; setState('wander', 15); return; }
   if (r < .58) {
-    const fl = flowers.filter(f => f.y > minY() && f.y < maxY());
+    const fl = flowers.filter(f => f.y > minY() && f.y < maxY()
+      && (!reduceMotion.matches || Math.hypot(f.x - K.x, f.y - K.y) < 60));
     if (fl.length) { const f = pick(fl); K.tx = clamp(f.x + 24, W * .08, W * .92); K.ty = f.y; K.target = f; setState('sniff', 15); return; }
   }
   if (r < .66) { setState('sniffG', rand(2, 3.5)); return; }
@@ -236,13 +286,22 @@ function decide() {
   if (Math.random() < .3) bubble(pick(['mung', 'curious', 'default']), 2);
 }
 
-function startZoomies() { zoomLeft = 3 + Math.floor(Math.random() * 3); nextZoom(); }
+function startZoomies() {
+  if (reduceMotion.matches) {
+    K.mvx = K.mvy = 0;
+    setState('zoom', 1.8);
+    bubble('love', 1.8);
+    return;
+  }
+  zoomLeft = 3 + Math.floor(Math.random() * 3);
+  nextZoom();
+}
 function nextZoom() { const s = randomSpot(); K.tx = s.x; K.ty = s.y; setState('zoom', 6); }
 
 function setDir(d) { if (d && d !== K.dir) { K.dir = d; K.turnT = .16; } }
 function moveToward(dt, speed) {
   const dx = K.tx - K.x, dy = K.ty - K.y, d = Math.hypot(dx, dy);
-  const top = speed * scaleAt(K.y);
+  const top = Math.min(speed, reduceMotion.matches ? 62 : speed) * scaleAt(K.y);
   const want = d < 3 ? 0 : Math.min(top, d * 2.4);
   const wx = d ? dx / d * want : 0, wy = d ? dy / d * want : 0;
   const a = Math.min(1, dt * (speed > 150 ? 7 : 4.5));
@@ -254,7 +313,10 @@ function moveToward(dt, speed) {
 
 const MOVERS = new Set(['wander', 'sniff', 'chase', 'toTreat', 'zoom', 'toBowl', 'toHouse', 'toBall']);
 function updateK(dt) {
-  K.t -= dt; K.pop = Math.max(0, K.pop - dt * 3); K.jump = Math.max(0, (K.jump || 0) - dt * 3.2);
+  K.t -= dt; K.pop = Math.max(0, K.pop - dt * 3);
+  const wasAirborne = K.jump > 0;
+  K.jump = Math.max(0, K.jump - dt * 3.2);
+  K.landing = wasAirborne && !K.jump ? 1 : Math.max(0, K.landing - dt * 7);
   K.clock = (K.clock || 0) + dt;
   if (K.bubble) { K.bubble.t -= dt; if (K.bubble.t <= 0) K.bubble = null; }
   const st = K.state;
@@ -263,8 +325,6 @@ function updateK(dt) {
   K.walk += dt * (spd > 8 ? 6 + spd * .06 : 0);
   K.turnT = Math.max(0, (K.turnT || 0) - dt);
   K.lookT = Math.max(0, (K.lookT || 0) - dt);
-  K.blinkT = (K.blinkT == null ? 2 : K.blinkT) - dt; K.blink = Math.max(0, (K.blink || 0) - dt);
-  if (K.blinkT <= 0) { K.blink = .13; K.blinkT = Math.random() < .2 ? .25 : rand(2, 5.5); }
   K.tiltHold = Math.max(0, (K.tiltHold || 0) - dt);
   if (K.tiltHold <= 0) K.tiltGoal = 0;
   K.tilt = lerp(K.tilt || 0, K.tiltGoal || 0, Math.min(1, dt * 7));
@@ -274,7 +334,12 @@ function updateK(dt) {
   K.wag = (K.wag || 0) + dt * wagSpeed;
   K.wagAmp = lerp(K.wagAmp || 0, wagSpeed ? (happy ? .5 : .22) : 0, dt * 6);
 
-  if (st === 'idle' || st === 'pet' || st === 'grumpy') {
+  if (st === 'react') {
+    if (K.t <= 0) {
+      setState('idle', .4);
+    }
+  }
+  else if (st === 'idle' || st === 'pet' || st === 'grumpy') {
     if (st === 'idle' && K.clock - ptr.at < 2.5 && Math.abs(ptr.x - K.x) > 30) setDir(Math.sign(ptr.x - K.x));
     if (st === 'idle' && K.lookT <= 0 && Math.random() < dt * .3) { K.lookT = rand(1, 1.8); setDir(Math.random() < .5 ? -1 : 1); }
     if (st === 'idle' && K.tiltHold <= 0 && Math.random() < dt * .18) { K.tiltGoal = (Math.random() < .5 ? -1 : 1) * rand(.1, .16); K.tiltHold = rand(.9, 1.6); if (Math.random() < .4) bubble('curious', 1.4); }
@@ -287,12 +352,16 @@ function updateK(dt) {
   else if (st === 'sniffG') { if (K.t <= 0) setState('idle', rand(1.5, 3)); }
   else if (st === 'chase') {
     const b = K.target; K.tx = clamp(b.x, W * .08, W * .92); K.ty = clamp(b.y + 120, minY(), maxY());
-    moveToward(dt, 135); if (K.t <= 0) { setState('idle', 2.5); bubble(pick(['mung', 'pout']), 2); }
+    if (!reduceMotion.matches) moveToward(dt, 135);
+    if (K.t <= 0) { setState('idle', 2.5); bubble(pick(['mung', 'pout']), 2); }
   }
   else if (st === 'zoom') {
-    if (moveToward(dt, 280) || K.t <= 0) {
+    if (reduceMotion.matches) {
+      K.mvx = K.mvy = 0;
+      if (K.t <= 0) setState('idle', 2.5, 'tired');
+    } else if (moveToward(dt, 280) || K.t <= 0) {
       if (--zoomLeft > 0) nextZoom();
-      else { setState('idle', 2.5); bubble(pick(['love', 'tired']), 2); }
+      else { setState('idle', 2.5, 'tired'); bubble(pick(['love', 'tired']), 2); }
     }
   }
   else if (st === 'bow') { if (K.t <= 0) { Math.random() < .55 ? startZoomies() : setState('idle', 2); } }
@@ -326,20 +395,29 @@ function updateK(dt) {
   }
   else if (st === 'shake') { if (K.t <= 0) setState('idle', 2); }
   if (treats.length && (st === 'idle' || st === 'wander' || st === 'sniff' || st === 'sniffG' || st === 'chase' || st === 'lie' || st === 'bow' || st === 'zoom' || st === 'circle')) decide();
+  if (!K.reaction && reactions.length && !treats.length && K.state !== 'eat' && K.state !== 'pet') {
+    showReaction(reactions.shift());
+  }
   K.x = clamp(K.x, W * .05, W * .95); K.y = clamp(K.y, minY(), maxY());
 }
 
 function spriteKey() {
   const st = K.state;
+  if (K.reaction) return K.reaction.pose;
+  if (K.pose) return K.pose;
   if (st === 'sleep') return 'lying-small';
   if (st === 'lie') return 'lying';
   if (K.turnT > 0 && st !== 'circle' && st !== 'pet' && st !== 'eat') return 'front';
+  if (st === 'idle' && K.tiltHold > 0) return 'curious';
   if (st === 'idle' && K.lookT > 0) return faceKey();
   if (st === 'eat') return 'front';
   if (st === 'shake') return 'front';
-  if (st === 'circle') return ['front', 'side2', 'back', 'side'][Math.floor(spinI / .19) % 4];
+  if (st === 'circle') {
+    if (K.t < .6) return 'surprised';
+    return reduceMotion.matches ? 'front' : ['front', 'side2', 'back', 'side'][Math.floor(spinI / .19) % 4];
+  }
   if (st === 'pet') return K.pop > .2 || S.pets % 5 === 0 ? 'main-hearts' : 'main';
-  if (st === 'sniffG' || st === 'bow') return faceKey();
+  if (st === 'sniffG' || st === 'bow') return reduceMotion.matches ? 'curious' : faceKey();
   const moving = Math.hypot(K.mvx, K.mvy) > 8;
   if (moving) {
     if (Math.abs(K.mvx) > Math.abs(K.mvy) * .6) return K.mvx < 0 ? 'side' : 'side2';
@@ -350,10 +428,14 @@ function spriteKey() {
 }
 
 /* side views are puppets: body + two leg pairs + tail, cut from the original drawing */
-function drawRig(name, w, h, moving, fast) {
+const loaded = im => im && im.complete && im.naturalWidth;
+const usesRig = k => (k === 'side' || k === 'side2')
+  && ['body', 'legA', 'legB', 'tail'].every(p => loaded(RIGIMG[k + '-' + p]));
+function drawRig(name, w, h, moving) {
   const m = RIG.meta[name], k = h / m.h, ox = -w / 2, oy = -h;
   const p = K.walk;
-  const g = clamp(Math.hypot(K.mvx, K.mvy) / 260, 0, 1), stride = moving ? 1.4 + 2 * g : 0, lift = moving ? 2.2 + 2.6 * g : 0;
+  const g = clamp(Math.hypot(K.mvx, K.mvy) / 260, 0, 1);
+  const stride = moving ? 1.6 + 2.4 * g : 0, lift = moving ? 2.4 + 3.2 * g : 0;
   const legs = [[RIGIMG[name + '-legA'], p], [RIGIMG[name + '-legB'], p + Math.PI]];
   for (const [im, ph] of legs) {
     ctx.drawImage(im, ox + Math.sin(ph) * stride * k, oy - Math.max(0, Math.sin(ph)) * lift * k, w, h);
@@ -361,7 +443,7 @@ function drawRig(name, w, h, moving, fast) {
   const [px, py] = m.pivot, dir = name === 'side' ? 1 : -1;
   ctx.save();
   ctx.translate(ox + px * k, oy + py * k);
-  ctx.rotate(Math.sin(K.wag) * K.wagAmp * dir);
+  ctx.rotate(reduceMotion.matches ? 0 : Math.sin(K.wag) * K.wagAmp * dir);
   ctx.translate(-(ox + px * k), -(oy + py * k));
   ctx.drawImage(RIGIMG[name + '-tail'], ox, oy, w, h);
   ctx.restore();
@@ -369,71 +451,76 @@ function drawRig(name, w, h, moving, fast) {
 }
 
 let kBox = { x: 0, y: 0, w: 0, h: 0 };
-const EYES = { front: [[75, 75.8, 13, 16], [112.1, 69.1, 12, 17]], side: [[46.9, 73.9, 9, 16]], side2: [[116.6, 73, 8, 15]], main: [[203, 200, 33, 42], [298, 183, 30, 40]] };
 function sizeOf(k) { return k.startsWith('main') ? 1.1 : k.startsWith('lying') ? .66 : 1; }
-function drawOne(k, h, moving, fast, alpha) {
-  const isRig = (k === 'side' || k === 'side2') && RIGIMG[k + '-body'].complete;
+function drawOne(k, h, moving, alpha) {
+  const isRig = usesRig(k);
   const im = isRig ? RIGIMG[k + '-body'] : IMG[k];
-  if (!im.complete || !im.naturalWidth) return;
+  if (!loaded(im)) return;
   const w = h * im.naturalWidth / im.naturalHeight;
   ctx.globalAlpha = alpha;
-  if (isRig) drawRig(k, w, h, moving, fast); else ctx.drawImage(im, -w / 2, -h, w, h);
-  const E = EYES[k];
-  if (E && K.blink > 0 && K.state !== 'sleep') {
-    const s = h / im.naturalHeight, ox = -w / 2, oy = -h;
-    for (const [cx, cy, ew, eh] of E) {
-      const x = ox + cx * s, y = oy + cy * s;
-      ctx.fillStyle = '#fafbfd'; ctx.beginPath(); ctx.ellipse(x, y, ew * .78 * s, eh * .64 * s, 0, 0, TAU); ctx.fill();
-      ctx.strokeStyle = NAVY; ctx.lineWidth = Math.max(1.2, ew * .3 * s); ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(x - ew * .6 * s, y); ctx.quadraticCurveTo(x, y + eh * .3 * s, x + ew * .6 * s, y); ctx.stroke();
-    }
-  }
+  if (isRig) drawRig(k, w, h, moving && !reduceMotion.matches);
+  else ctx.drawImage(im, -w / 2, -h, w, h);
   ctx.globalAlpha = 1;
 }
-function drawK(t) {
+
+function drawShadow(w, h, lift, settled) {
+  ctx.save();
+  ctx.translate(K.x, K.y + h * .008);
+  const rise = clamp(lift / (h * .17), 0, 1);
+  ctx.scale(w * (settled ? .46 : .33) * (1 - rise * .2), h * (settled ? .1 : .065));
+  const shade = ctx.createRadialGradient(0, 0, .12, 0, 0, 1);
+  shade.addColorStop(0, `rgba(9,45,79,${(settled ? .23 : .19) * (1 - rise * .6)})`);
+  shade.addColorStop(1, 'rgba(9,45,79,0)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+}
+
+function drawK(t, drawDt) {
   const key = spriteKey();
-  const rig = (key === 'side' || key === 'side2') && RIGIMG[key + '-body'].complete;
-  const im = rig ? RIGIMG[key + '-body'] : IMG[key];
-  if (!im.complete || !im.naturalWidth) return;
+  const im = usesRig(key) ? RIGIMG[key + '-body'] : IMG[key];
+  if (!loaded(im)) return;
   const st = K.state, sc = scaleAt(K.y);
-  let h = baseH() * sc;
-  if (key.startsWith('main')) h *= 1.1;
-  if (key.startsWith('lying')) h *= .66;
+  const h = baseH() * sc * sizeOf(key), soft = reduceMotion.matches;
   const w = h * im.naturalWidth / im.naturalHeight;
   const spd = Math.hypot(K.mvx, K.mvy), moving = spd > 8;
-  const fast = spd > 150;
   const gait = clamp(spd / 260, 0, 1), sw = Math.abs(Math.sin(K.walk));
-  const hop = moving ? sw * h * (.012 + .045 * gait) : 0;
-  const jump = Math.sin(Math.min(1, 1 - K.jump) * Math.PI) * h * .12 * (K.jump > 0 ? 1 : 0);
-  const breath = Math.sin(t * (st === 'sleep' ? 1.4 : 2.2)) * (st === 'sleep' ? .025 : .014);
-  const land = moving ? Math.pow(1 - sw, 6) * (.02 + .04 * gait) : 0;
-  let sx = 1 + K.pop * .1 + breath + land, sy = 1 - K.pop * .09 - breath - land, rot = 0;
+  const settled = key.startsWith('lying');
+  const hop = moving && !soft ? sw * h * (.022 + .055 * gait) : 0;
+  const jump = soft ? 0 : 4 * K.jump * (1 - K.jump) * h * .14;
+  const breath = Math.sin(t * (settled ? 1.65 : 2.4)) * (settled ? .027 : .014);
+  const land = (moving ? Math.pow(1 - sw, 6) * (.012 + .036 * gait) : 0) + K.landing ** 2 * .075;
+  const flex = soft ? 0 : K.pop * .07 + land;
+  let sx = 1 + flex - breath * .5, sy = 1 - flex + breath, rot = 0;
   if (moving) rot = Math.sign(K.mvx) * .06 * gait + Math.sin(K.walk) * .02 * (.5 + gait);
   else if (st === 'idle') rot = Math.sin(t * .8) * .012;
   if (st === 'sniffG') rot = K.dir * (.1 + Math.sin(t * 9) * .025);
   if (st === 'bow') rot = K.dir * .2;
   if (st === 'shake') { sx += Math.sin(t * 45) * .07; rot = Math.sin(t * 45) * .07; }
-  ctx.fillStyle = 'rgba(9,45,79,.08)';
-  ctx.beginPath(); ctx.ellipse(K.x, K.y + h * .02, w * .32, h * .05, 0, 0, TAU); ctx.fill();
+  if (soft) { sx = sy = 1; rot = 0; }
+  drawShadow(w, h, jump + hop, settled);
   ctx.save();
   // bow pivots on the back feet so the chest drops; everything else on the middle of the feet
-  const pivotX = st === 'bow' ? -K.dir * w * .28 : 0;
-  ctx.translate(K.x + pivotX, K.y + h * .04 - hop - jump);
+  const pivotX = st === 'bow' && !soft ? -K.dir * w * .28 : 0;
+  const plantedY = K.y + h * .04 - hop - jump;
+  ctx.translate(K.x + pivotX, plantedY);
   ctx.rotate(rot);
   ctx.translate(-pivotX, 0);
-  ctx.translate(0, -h * .4); ctx.rotate(K.tilt); ctx.translate(0, h * .4);
+  const tilt = soft ? 0 : K.reaction?.tilt ?? K.tilt;
+  ctx.translate(0, -h * .4); ctx.rotate(tilt); ctx.translate(0, h * .4);
   ctx.scale(sx, sy);
   if (key !== K.lastKey) { K.prevKey = K.lastKey; K.lastKey = key; K.fadeT = .12; }
-  K.fadeT = Math.max(0, (K.fadeT || 0) - 1 / 60);
-  drawOne(key, h, moving, fast, 1);
-  if (K.fadeT > 0 && K.prevKey) drawOne(K.prevKey, h * sizeOf(K.prevKey) / sizeOf(key), moving, fast, K.fadeT / .12);
+  K.fadeT = soft ? 0 : Math.max(0, (K.fadeT || 0) - drawDt);
+  drawOne(key, h, moving, 1);
+  if (K.fadeT > 0 && K.prevKey) drawOne(K.prevKey, h * sizeOf(K.prevKey) / sizeOf(key), moving, K.fadeT / .12);
   ctx.restore();
-  kBox = { x: K.x - w / 2, y: K.y - h, w, h };
+  kBox = { x: K.x - w * sx / 2, y: plantedY - h * sy, w: w * sx, h: h * sy };
 
   if (K.bubble) {
-    const b = IMG[K.bubble.name], a = clamp(Math.min(K.bubble.t, K.bubble.max - K.bubble.t) * 5, 0, 1);
+    const b = IMG[K.bubble.name], a = soft ? 1 : clamp(Math.min(K.bubble.t, K.bubble.max - K.bubble.t) * 5, 0, 1);
     if (b.complete && b.naturalWidth) {
-      const r = clamp(h * .3, 28, 52), bx = K.x + w * .32, by = K.y - h - r * .5;
+      const r = clamp(h * .3, 28, 52);
+      const bx = clamp(K.x + w * .32, r + 4, W - r - 4), by = K.y - h - r * .5;
       ctx.globalAlpha = a;
       ctx.fillStyle = MILK; ctx.strokeStyle = NAVY; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(K.x + w * .2, K.y - h * .9, 3, 0, TAU); ctx.fill(); ctx.stroke();
@@ -448,7 +535,8 @@ function drawK(t) {
 }
 
 function popHearts(n) {
-  for (let i = 0; i < n; i++) hearts.push({ x: K.x + rand(-30, 30), y: K.y - baseH() * scaleAt(K.y) * .8, vx: rand(-20, 20), vy: rand(-70, -40), t: 0, s: rand(12, 18) });
+  const soft = reduceMotion.matches;
+  for (let i = 0; i < n; i++) hearts.push({ x: K.x + rand(-30, 30), y: K.y - baseH() * scaleAt(K.y) * .8, vx: soft ? 0 : rand(-20, 20), vy: soft ? 0 : rand(-70, -40), t: 0, s: rand(12, 18) });
 }
 
 /* ---------- idle economy: bones pile up while Korong lounges ---------- */
@@ -473,17 +561,28 @@ function earn(n) { ID.earned += n; wallet(); }
 function spend(n) { ID.spent += n; wallet(); }
 wallet();
 function ratePerMin() { let r = 6; for (const u of UP) r += lv(u.id) * u.per; return r * (.5 + ID.happy / 100); }
-function saveIdle() { ID.last = Date.now(); try { localStorage.setItem('korong-idle', JSON.stringify(ID)); } catch (e) {} LINK.commit(false); }
+// Another tab may have paid a reward into the stored wallet: take it before writing ours over it (core.mergeWallet).
+let core = null;
+function syncIdle() {
+  if (!core) return;
+  let stored; try { stored = JSON.parse(localStorage.getItem('korong-idle')); } catch (e) { return; }
+  if (stored) { Object.assign(ID, core.mergeWallet(ID, stored)); wallet(); }
+}
+function saveIdle() { syncIdle(); ID.last = Date.now(); try { localStorage.setItem('korong-idle', JSON.stringify(ID)); } catch (e) {} LINK.commit(false); }
 function addHappy(n) { ID.happy = clamp(ID.happy + n, 0, 100); }
 
 function fmtDur(sec) {
   const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
   return h ? `${h}시간 ${m}분` : `${Math.max(1, m)}분`;
 }
-let toastT = 0;
+let toastT = 0, toastHideT = 0;
 function toast(msg, secs) {
   const el = $('toast'); el.textContent = msg; el.hidden = false; el.style.opacity = 1;
-  clearTimeout(toastT); toastT = setTimeout(() => { el.style.opacity = 0; setTimeout(() => el.hidden = true, 600); }, (secs || 3) * 1000);
+  clearTimeout(toastT); clearTimeout(toastHideT);
+  toastT = setTimeout(() => {
+    el.style.opacity = 0;
+    toastHideT = setTimeout(() => el.hidden = true, reduceMotion.matches ? 0 : 600);
+  }, (secs || 3) * 1000);
 }
 
 function applyOffline() {
@@ -520,23 +619,51 @@ function stepIdle(dt) {
   hudIdle();
 }
 /* bones from the other Korong apps: they leave notes in localStorage (same origin), the meadow collects them */
-function collectBones() {
+// The classic meadow, maps and decor scripts share bindings, so load the testable module with import().
+const meadowCore = import('./core.js').then(m => core = m);
+async function collectBones() {
+  const { rewardReaction, applyRewards } = await meadowCore;
+  // read both again (memory may be behind another tab); from here on it is synchronous
   let s; try { s = JSON.parse(localStorage.getItem('kolong-bones')) || {}; } catch (e) { return; }
-  const got = s.pending || [];
+  if (!Array.isArray(s.pending) || !s.pending.length) return;
+  syncIdle();
+  const r = applyRewards(ID, s), got = r.gained;
+  if (got.length) {
+    // one wallet write settles the bones and their ids; if it fails the queue stays and a later run pays
+    try { localStorage.setItem('korong-idle', JSON.stringify({ ...r.wallet, last: Date.now() })); } catch (e) { return; }
+    Object.assign(ID, r.wallet); wallet();
+  }
+  try { localStorage.setItem('kolong-bones', JSON.stringify(r.ledger)); } catch (e) {} // the wallet already holds the ids
   if (!got.length) return;
-  const n = got.reduce((a, r) => a + (+r.n || 0), 0);
-  s.paid = [...(s.paid || []), ...got.map(r => r.id)].slice(-300); s.pending = [];
-  try { localStorage.setItem('kolong-bones', JSON.stringify(s)); } catch (e) { return; }
-  earn(n); addHappy(Math.min(15, got.length * 3)); mapsNoteRewards(got); saveIdle(); hudIdle(true);
+  const n = got.reduce((a, x) => a + (+x.n || 0), 0);
+  addHappy(Math.min(15, got.length * 3)); mapsNoteRewards(got); saveIdle(); hudIdle(true);
   const why = [...new Set(got.map(r => String(r.why || '').replace(/ \d+분$/, '')))].slice(0, 3).join(' · ');
-  if (started) { bubble('love', 2.4); popHearts(Math.min(6, 2 + got.length)); }
-  toast(`선물 도착! 뼈다귀 +${n} (${why})`, 5);
+  const gifts = new Set(got.map(r => rewardReaction(r.id)).filter(Boolean));
+  if (gifts.size) reactions.push(...gifts);
+  else reactions.push({ pose: 'main-hearts', face: 'love', line: '선물 받아서 기분 좋아', hearts: 2 });
+  toast(`선물 도착! 뼈다귀 +${n}${why ? ` (${why})` : ''}`, 5);
 }
 // after the "while you were away" message, if there was one
 const collectSoon = () => setTimeout(collectBones, $('toast').hidden ? 400 : 6200);
-addEventListener('storage', e => { if (e.key === 'kolong-bones') collectBones(); });
-addEventListener('visibilitychange', () => { if (document.hidden) saveIdle(); else { refit(); applyOffline(); collectSoon(); } });
+addEventListener('storage', e => {
+  if (e.key === 'kolong-bones') collectBones();
+  else if (e.key === 'korong-idle') { syncIdle(); hudIdle(true); }
+});
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    hiddenAt = Date.now();
+    saveIdle();
+  } else if (started) {
+    refit();
+    greet(hiddenAt);
+    hiddenAt = 0;
+    applyOffline();
+    collectSoon();
+  }
+});
 addEventListener('pagehide', saveIdle);
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* shop */
 function renderShop() {
@@ -641,9 +768,11 @@ cv.addEventListener('pointerdown', e => {
       bubble(K.state === 'sleep' ? 'pout' : 'sulky', 2.2); setState('grumpy', 2.4);
       return;
     }
-    popHearts(2); K.jump = 1;
+    popHearts(2); if (!reduceMotion.matches) K.jump = 1;
     bubble(S.pets % 10 === 0 ? 'love' : pick(['love', 'love', 'default', 'curious']), 1.6);
-    K.mvx = K.mvy = 0; setState('pet', 1.8);
+    const [pose, line] = PET_FACES[(S.pets - 1) % PET_FACES.length] || PET_FACES[0];
+    K.mvx = K.mvy = 0; setState('pet', 1.8, pose);
+    $('status').textContent = line;
     return;
   }
   if (y > horizon() + 20 && treats.length < 3) {
@@ -661,35 +790,46 @@ function hideHint() { if (!hintHidden) { hintHidden = true; setTimeout(() => $('
 /* ---------- loop ---------- */
 function step(dt) {
   clock += dt;
-  updateBugs(dt, clock);
+  if (!reduceMotion.matches) updateBugs(dt, clock);
   updateK(dt);
   stepIdle(dt);
   stepBall(dt);
   for (const h of hearts) { h.t += dt; h.x += h.vx * dt; h.y += h.vy * dt; }
   hearts = hearts.filter(h => h.t < 1.3);
-  for (const z of zz) { z.t += dt; z.y -= 18 * dt; z.x += Math.sin(z.t * 3) * 10 * dt; }
+  for (const z of zz) {
+    z.t += dt;
+    if (!reduceMotion.matches) { z.y -= 18 * dt; z.x += Math.sin(z.t * 3) * 10 * dt; }
+  }
   zz = zz.filter(z => z.t < 2.2);
   for (const tr of treats) tr.drop = Math.max(0, tr.drop - dt * 3);
 }
 let last = performance.now(), clock = 0, started = false;
 function frame(now) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); // every frame: a restored or reset context must not shrink the scene
-  let rem = Math.min(.5, (now - last) / 1000); last = now;
-  boilT += rem; if (boilT > .16) { boil++; boilT = 0; }
-  if (!started) { started = true; K.x = W * .5; K.y = lerp(minY(), maxY(), .55); makeBugs(); if (lv('ball')) placeBall(); applyOffline(); hudIdle(true); decide(); collectSoon(); }
+  const drawDt = Math.min(.5, Math.max(0, (now - last) / 1000)); last = now;
+  let rem = drawDt;
+  const soft = reduceMotion.matches;
+  if (!soft) { boilT += rem; if (boilT > .16) { boil++; boilT = 0; } }
+  if (!started) {
+    started = true; K.x = W * .5; K.y = lerp(minY(), maxY(), .55);
+    makeBugs(); if (lv('ball')) placeBall();
+    const greeted = greet(ID.last);
+    applyOffline(); hudIdle(true); if (!greeted) decide(); collectSoon();
+  }
   while (rem > 0) { const dt = Math.min(rem, .04); rem -= dt; step(dt); }
 
   const date = new Date();
-  const { grass, night } = drawSky(clock, date);
+  const sceneTime = soft ? 0 : clock;
+  const { grass, night } = drawSky(sceneTime, date);
   drawLand(grass, night);
   // depth-sorted things standing on the meadow
-  const things = flowers.map(f => ({ y: f.y, d: () => drawFlower(f, clock) }))
-    .concat(treats.map(tr => ({ y: tr.y, d: () => drawBone(tr.x, tr.y - 8 - tr.drop * 40, lerp(22, 34, depth(tr.y)), tr.id) })))
+  const things = flowers.map(f => ({ y: f.y, d: () => drawFlower(f, sceneTime) }))
+    .concat(treats.map(tr => ({ y: tr.y, d: () => drawBone(tr.x, tr.y - 8 - (soft ? 0 : tr.drop * 40), lerp(22, 34, depth(tr.y)), tr.id) })))
     .concat(propThings()).concat(MAP.props ? MAP.props() : []).concat(typeof decorThings === 'function' ? decorThings() : [])
-    .concat([{ y: K.y, d: () => drawK(clock) }]);
+    .concat([{ y: K.y, d: () => drawK(clock, drawDt) }]);
   things.sort((a, b) => a.y - b.y).forEach(o => o.d());
-  drawBugs(clock, night);
-  if (MAP.air) MAP.air(clock, night);
+  drawBugs(sceneTime, night);
+  if (MAP.air && !soft) MAP.air(clock, night);
   for (const h of hearts) drawHeart(h.x, h.y, h.s, clamp(1 - h.t / 1.3, 0, 1));
   ctx.font = "700 20px Gaegu, 'Comic Sans MS', cursive"; ctx.textAlign = 'center';
   for (const z of zz) { ctx.globalAlpha = clamp(1 - z.t / 2.2, 0, 1); ctx.fillStyle = night > .4 ? '#fffbe6' : NAVY; ctx.fillText('z', z.x, z.y); }
@@ -715,7 +855,8 @@ addEventListener('message', e => {
     K.sleepy = 0; K.mvx = K.mvy = 0; K.pop = 1;
     popHearts(sc >= 100 ? 6 : 3);
     bubble(sc >= 100 ? 'love' : sc >= 50 ? 'default' : 'tired', 2.6);
-    setState('pet', 2.6);
+    const pose = sc >= 100 ? 'main-hearts' : sc >= 50 ? 'main' : null;
+    setState('pet', 2.6, pose);
     $('status').textContent = sc >= 100 ? '간식 실컷 먹고 와서 행복' : '간식 먹고 돌아옴';
   }
   $('playBtn').focus();
@@ -728,6 +869,7 @@ requestAnimationFrame(frame);
 /* ---------- for js/link.js (the optional login link) ---------- */
 window.Meadow = {
   ID, LINK, toast, save: saveIdle,
+  collect: collectBones,
   // levelsChanged: upgrades came from another device, so the meadow is rebuilt (flowers, butterflies, ball)
   refresh(levelsChanged) { wallet(); if (levelsChanged) { makeScenery(); makeBugs(); if (lv('ball') && !BALL.on) placeBall(); } hudIdle(true); if (!$('shop').hidden) renderShop(); },
 };

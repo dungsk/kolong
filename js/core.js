@@ -23,6 +23,55 @@ export function mergeLevels(mine, theirs) {
 // leaving the account: keep only what this device can pay for itself, never a negative wallet
 export const afterLogout = ({ earned, spent }) => ({ earned: Math.max(earned, spent), spent });
 
+const GIFT_REACTIONS = {
+  walk: { pose: 'main-hearts', face: 'love', line: '산책 선물이다! 같이 걷자', hearts: 4, hop: true },
+  med: { pose: 'lying-small', face: 'tired', line: '명상 선물 받고 포근해졌어', hearts: 1 },
+  diary: { pose: 'curious', face: 'curious', line: '노트 선물이다! 오늘은 어땠어?', hearts: 2, tilt: -.13 },
+  saju: { pose: 'surprised', face: 'surprised', line: '사주 선물에 눈이 동그래졌어', hearts: 3 },
+};
+
+export function rewardReaction(id) {
+  const name = String(id || '');
+  const sep = name.indexOf(':');
+  if (sep < 1) return null;
+  const source = name.slice(0, sep);
+  return Object.hasOwn(GIFT_REACTIONS, source) ? GIFT_REACTIONS[source]
+    : source === 'walk-all' ? GIFT_REACTIONS.walk : null;
+}
+
+/* ---------- rewards from the other apps (kolong-bones) into the wallet (korong-idle) ----------
+   The wallet record keeps paid: {rewardId: n} for the ids it already counted, so one wallet write
+   settles "increment + which ids" together. The ledger's paid is only a hint written after that.
+   Assumption: an id in the ledger's paid but not in the wallet is old data from the collector that
+   added first and recorded nothing, so it counts as already applied. */
+const PAID_KEEP = 300;
+const trimPaid = paid => Object.fromEntries(Object.entries(paid).slice(-PAID_KEEP));
+export function applyRewards(wallet, ledger) {
+  const paid = { ...(wallet.paid || {}) }, old = new Set(ledger.paid || []), gained = [];
+  let earned = wallet.earned;
+  for (const r of Array.isArray(ledger.pending) ? ledger.pending : []) {
+    if (typeof r?.id !== 'string' || Object.hasOwn(paid, r.id) || old.has(r.id)) continue;
+    const n = +r.n || 0; paid[r.id] = n; earned += n; gained.push(r);
+  }
+  const ids = new Set([...old, ...Object.keys(paid)]);
+  return {
+    wallet: { ...wallet, earned, paid: trimPaid(paid) },
+    ledger: { ...ledger, paid: [...ids].slice(-PAID_KEEP), pending: [] },
+    gained,
+  };
+}
+// Before a tab saves its wallet: take the rewards another tab already paid into the stored one.
+// Everything else stays this tab's own (idle bones, levels): only reward ids are merged.
+export function mergeWallet(mine, stored) {
+  const paid = { ...(mine.paid || {}) };
+  let earned = mine.earned;
+  for (const [id, n] of Object.entries(stored?.paid || {})) {
+    if (Object.hasOwn(paid, id)) continue;
+    paid[id] = n; earned += +n || 0;
+  }
+  return { ...mine, earned, paid: trimPaid(paid) };
+}
+
 /* ---------- sync: a collection is split into Drive files by fileOf(key, value) ---------- */
 export function itemsOfFile(map, f, fileOf) { const o = {}; for (const k in map) if (fileOf(k, map[k]) === f) o[k] = map[k]; return o; }
 // Last writer wins per item (a deletion is an item too: {deleted, updated}).

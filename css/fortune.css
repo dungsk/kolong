@@ -1,0 +1,65 @@
+/* the meadow's fortune slip (js/fortune-ui.js). The button sits next to 지도/꾸미기; the sheet reuses .sheet/.shopHead from meadow.css. */
+#fortuneBtn{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));left:calc(max(16px,env(safe-area-inset-left,0px)) + 167px);font-family:var(--display);font-weight:700;font-size:1.15rem;color:var(--navy);background:#ffe9a8;border:2px solid var(--navy);border-radius:18px 12px 16px 14px;padding:.05em .75em;box-shadow:0 3px 0 var(--navy);cursor:pointer;white-space:nowrap}
+#fortuneBtn.alone{top:auto;left:auto;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--dock) + 100px)}
+#fortuneBtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+#fortuneBtn:focus-visible,#fortuneClose:focus-visible,.fortuneSlip:focus-visible{outline:3px solid var(--blush);outline-offset:3px}
+
+#fortune{position:absolute;inset:0;background:rgba(9,45,79,.28);display:flex;align-items:flex-end;justify-content:center;z-index:6}
+#fortune .sheet{max-height:86%;text-align:center}
+#fortuneClose{font-family:var(--display);font-size:1.15rem;background:none;border:2px solid var(--navy);border-radius:12px;color:var(--navy);padding:0 .6em;cursor:pointer}
+.fortuneSay{margin:.3em 0 .2em;font-size:1.15rem;word-break:keep-all;text-wrap:balance}
+.fortuneKorong{display:block;width:96px;height:96px;object-fit:contain;margin:0 auto -6px}
+
+/* folded slip: paper with a dog-eared corner, wiggles a little until tapped */
+.fortuneSlip{position:relative;display:block;margin:4px auto 6px;width:150px;height:84px;font-family:var(--display);font-weight:700;font-size:1.1rem;color:var(--navy);background:#fffaf0;border:2px solid var(--navy);border-radius:4px;box-shadow:0 3px 0 var(--navy);cursor:pointer;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%);animation:fortuneWiggle 1.6s ease-in-out infinite}
+.fortuneSlip::after{content:"";position:absolute;top:-2px;right:-2px;width:22px;height:22px;background:#e9dcc0;border-left:2px solid var(--navy);border-bottom:2px solid var(--navy);border-bottom-left-radius:3px}
+@keyframes fortuneWiggle{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+
+/* unfolded slip */
+.fortuneBody{position:relative;margin:6px auto 0;max-width:420px;box-sizing:border-box;padding:14px 14px 10px;text-align:left;background:#fffaf0;border:2px solid var(--navy);border-radius:6px;box-shadow:0 3px 0 var(--navy);
+  background-image:repeating-linear-gradient(transparent 0 30px,rgba(9,45,79,.1) 30px 31px);transform-origin:top center}
+.open .fortuneBody{animation:fortuneUnfold .45s ease-out}
+@keyframes fortuneUnfold{from{transform:scaleY(.08);opacity:.3}to{transform:none;opacity:1}}
+.fortuneStamp{float:right;margin:0 0 6px 10px;width:58px;height:58px;display:grid;place-items:center;border:3px solid #c8443c;border-radius:50%;color:#c8443c;font-size:1.25rem;font-weight:700;transform:rotate(-10deg);background:rgba(255,255,255,.6)}
+.fortuneStamp[data-grade="josim"]{border-color:#4a6680;color:#4a6680}
+.fortuneLine{margin:0 0 .6em;font-size:1.2rem;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.fortuneLuck{clear:both;margin:0;display:grid;gap:4px}
+.fortuneLuck>div{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:8px;align-items:baseline;border-top:1.5px dashed rgba(9,45,79,.3);padding-top:4px}
+.fortuneLuck dt{color:#4a6680;font-size:1rem}
+.fortuneLuck dd{margin:0;font-size:1.1rem;word-break:keep-all;overflow-wrap:anywhere}
+.fortuneDot{display:inline-block;width:.85em;height:.85em;margin-right:.35em;border:1.5px solid var(--navy);border-radius:50%;background:var(--dot,#fff);vertical-align:-.08em}
+.fortuneGift{margin:.6em 0 0;font-weight:700;font-size:1.1rem}
+#fortune .note{margin:.6em 0 0;color:#4a6680;font-size:1rem}
+
+/* 421-479px: the 지도/꾸미기 row is still absolute but 행복 (right edge, top 52-83) reaches the button; drop it to a second row (measured: overlap below ~465px) */
+@media (min-width:421px) and (max-width:479px){
+  #fortuneBtn:not(.alone){top:calc(98px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px))}
+}
+
+/* narrow screens: the button joins the 지도/꾸미기 row in #meadowHud's grid; let that row wrap instead of overflowing */
+@media (max-width:420px){
+  #fortuneBtn:not(.alone){position:static;min-height:40px;padding-inline:.62em}
+  #locationActions{flex-wrap:wrap}
+  .fortuneLuck>div{grid-template-columns:5.6em minmax(0,1fr)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .fortuneSlip,.open .fortuneBody{animation:none}
+  #fortuneBtn:active{transform:none}
+}
+
+/* ?dev=1 only (js/fortune-ui.js): plain table under the slip; long values wrap inside the sheet */
+#fortune .devpanel{margin:12px auto 0;max-width:420px;text-align:left;font-family:system-ui,sans-serif;font-size:.8rem;color:var(--navy);border:1.5px dashed rgba(9,45,79,.4);border-radius:8px;padding:6px 8px}
+#fortune .devpanel summary{cursor:pointer;font-family:var(--display);font-size:1rem}
+#fortune .devpanel table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:4px}
+#fortune .devpanel th{width:6.5em;text-align:left;font-weight:600;color:#4a6680;vertical-align:top;padding:2px 6px 2px 0}
+#fortune .devpanel td{overflow-wrap:anywhere;padding:2px 0;font-variant-numeric:tabular-nums}
+
+/* ?dev=1 only: the meadow's developer notes (js/meadow-dev.js). Lives here because devnotes.css is shared and meadow.css
+   belongs to the meadow lead. The button sits above 간식 캐치 and below the 꾸미기 place bar; the panel is its own scroller. */
+#meadowDevNotes .md-open{position:absolute;z-index:4;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--dock) + 170px);font-family:var(--display);font-weight:700;font-size:1rem;color:var(--navy);background:#fff;border:2px dashed var(--navy);border-radius:12px;padding:.05em .6em;cursor:pointer}
+#meadowDevNotes .md-panel{position:fixed;left:0;right:0;bottom:0;z-index:8;max-height:80%;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;background:var(--milk,#fffaf0);border-top:2px solid var(--navy);border-radius:18px 18px 0 0;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#meadowDevNotes .md-panel .devnotes{margin:6px 0 0}
+#meadowDevNotes .md-close{display:block;margin:0 0 0 auto;font-family:var(--display);font-size:1.05rem;background:none;border:2px solid var(--navy);border-radius:12px;color:var(--navy);padding:0 .6em;cursor:pointer}
+#meadowDevNotes .md-open:focus-visible,#meadowDevNotes .md-close:focus-visible,#fortune .devMemo:focus-visible{outline:3px solid var(--blush);outline-offset:3px}
+#fortune .devMemo{margin-top:6px;font:inherit;font-size:.85rem;background:#fff;border:1.5px solid var(--navy);border-radius:8px;color:var(--navy);padding:.1em .6em;cursor:pointer}

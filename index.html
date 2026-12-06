@@ -9,22 +9,29 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/meadow.css">
+<link rel="stylesheet" href="css/fortune.css">
 <script src="js/meadow.js" defer></script>
 <script src="js/maps.js" defer></script>
 <script src="js/decor.js" defer></script>
 <script type="module" src="js/link.js"></script>
+<script type="module" src="js/fortune-ui.js"></script>
+<script type="module" src="js/meadow-dev.js"></script>
 </head>
 <body>
 <div id="wrap">
   <canvas id="cv" aria-label="코롱이가 평원에서 노는 화면. 코롱이를 누르면 쓰다듬고, 풀밭을 누르면 간식을 놓습니다."></canvas>
-  <div class="chip" id="status">코롱이가 바람 쐬는 중</div>
-  <div class="chip" id="count">뼈다귀 0</div>
-  <div class="chip" id="happy">행복 <span class="bar"><span id="happyBar"></span></span> <span id="happyNum">70</span></div>
-  <div id="toast" hidden></div>
+  <div id="meadowHud">
+    <div class="chip" id="status" role="status">코롱이가 바람 쐬는 중</div>
+    <div class="chip" id="count">뼈다귀 0</div>
+    <div class="chip" id="happy">행복 <span class="bar"><span id="happyBar"></span></span> <span id="happyNum">70</span></div>
+    <div id="locationActions">
+      <button id="mapBtn" type="button">지도</button>
+      <button id="decorBtn" type="button">꾸미기</button>
+    </div>
+    <div id="toast" hidden></div>
+  </div>
   <button id="shopBtn" type="button">상점</button>
   <button id="playBtn" type="button">간식 캐치</button>
-  <button id="mapBtn" type="button">지도</button>
-  <button id="decorBtn" type="button">꾸미기</button>
   <div id="placeBar" hidden><span id="placeText"></span><button id="placeCancel" type="button">그만</button></div>
   <div id="gameLayer" hidden></div>
   <div id="shop" hidden role="dialog" aria-label="코롱이네 상점"><div class="sheet"><div class="shopHead"><b>코롱이네 상점</b><button id="shopClose" type="button">닫기</button></div><p id="shopStats"></p><div id="shopList"></div><p style="margin:.9em 0 0;text-align:center;color:#4a6680">일기 쓰기, 산책 습관, 명상을 하면 뼈다귀가 와요</p><div id="acct" class="acct"></div></div></div>
@@ -36,8 +43,10 @@
     <a href="../kolong-meditation/"><img src="../kolong-meditation/icon-192.png" alt="">명상</a>
     <a href="../kolong-saju/"><img src="../kolong-saju/icon-192.png" alt="">사주</a>
     <a href="../kolong-timesheet/"><img src="../kolong-timesheet/icon-192.png" alt="">타임시트</a>
+    <a href="../kolong-lunch/"><img src="../kolong-lunch/icon-192.png" alt="">점심</a>
+    <a href="../kolong-sasang/"><img src="../kolong-sasang/icon-192.png" alt="">사상</a>
   </nav>
-  <div id="hint">코롱이를 누르면 쓰다듬기, 풀밭을 누르면 간식(뼈다귀 2개). 켜 두기만 해도 뼈다귀가 모여요</div>
+  <div id="hint">코롱이를 누르면 쓰다듬기 · 풀밭을 누르면 간식(뼈다귀 2개) · 켜 두면 뼈다귀가 모여요</div>
 </div>
 </body>
 </html>
