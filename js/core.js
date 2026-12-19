@@ -28,6 +28,7 @@ const GIFT_REACTIONS = {
   med: { pose: 'lying-small', face: 'tired', line: '명상 선물 받고 포근해졌어', hearts: 1 },
   diary: { pose: 'curious', face: 'curious', line: '노트 선물이다! 오늘은 어땠어?', hearts: 2, tilt: -.13 },
   saju: { pose: 'surprised', face: 'surprised', line: '사주 선물에 눈이 동그래졌어', hearts: 3 },
+  study: { pose: 'main-hearts', face: 'love', line: '공부 선물이다! 한 줄 쌓였네', hearts: 4, hop: true },
 };
 
 export function rewardReaction(id) {
@@ -37,6 +38,13 @@ export function rewardReaction(id) {
   const source = name.slice(0, sep);
   return Object.hasOwn(GIFT_REACTIONS, source) ? GIFT_REACTIONS[source]
     : source === 'walk-all' ? GIFT_REACTIONS.walk : null;
+}
+
+/* ---------- the study badge ---------- */
+// sum: what kolong-desk left in kolong-desk-sum, {todo, due: ['YYYY-MM-DD', ...]}
+export function dueCount(sum, now) {
+  const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  return Array.isArray(sum?.due) ? sum.due.filter(d => typeof d === 'string' && d <= day).length : 0;
 }
 
 /* ---------- rewards from the other apps (kolong-bones) into the wallet (korong-idle) ----------

@@ -133,3 +133,13 @@ test('an id queued while collecting stays pending: only paid ids are pruned', ()
   assert.ok(pruned.paid.includes('walk:a'));
   assert.equal(C.applyRewards(r.wallet, pruned).wallet.earned, 108, 'the next run pays b');
 });
+
+test('the study badge counts reviews due today or before, on this device\'s own date', () => {
+  const sum = { todo: 2, due: ['2026-12-18', '2026-12-19', '2026-12-20'] };
+  assert.equal(C.dueCount(sum, new Date(2026, 11, 19, 0, 5)), 2);
+  assert.equal(C.dueCount(sum, new Date(2026, 11, 19, 23, 55)), 2);
+  for (const bad of [null, {}, { due: 'x' }, { due: [null, 3] }]) assert.equal(C.dueCount(bad, new Date()), 0);
+});
+test('a study line has its own gift reaction', () => {
+  assert.match(C.rewardReaction('study:2026-12-19:1').line, /공부/);
+});

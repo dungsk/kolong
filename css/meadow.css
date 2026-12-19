@@ -25,10 +25,10 @@ canvas{display:block;width:100%;height:calc(100% - var(--dock));touch-action:man
 #happy .bar{width:70px;height:9px;border:1.5px solid var(--navy);border-radius:6px;background:#fff;overflow:hidden}
 #happyBar{display:block;height:100%;background:var(--blush);transition:width .6s}
 #toast{position:absolute;left:50%;transform:translateX(-50%);top:calc(96px + env(safe-area-inset-top,0px));background:var(--milk);border:2px solid var(--navy);border-radius:14px 18px 12px 16px;padding:.3em .9em;font-size:1.15rem;max-width:calc(100% - 32px);box-sizing:border-box;text-align:center;transition:opacity .6s;pointer-events:none;z-index:7;text-wrap:balance}
-#shop,#maps,#decor{position:absolute;inset:0;background:rgba(9,45,79,.28);display:flex;align-items:flex-end;justify-content:center;z-index:6}
+#shop,#maps,#decor,.appSheet{position:absolute;inset:0;background:rgba(9,45,79,.28);display:flex;align-items:flex-end;justify-content:center;z-index:6}
 .sheet{background:var(--milk);border:2px solid var(--navy);border-bottom:0;border-radius:22px 22px 0 0;width:min(560px,100%);max-height:72%;overflow:auto;box-sizing:border-box;padding-block:14px calc(18px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .shopHead{display:flex;justify-content:space-between;align-items:center;font-size:1.6rem}
-#shopClose,#mapsClose,#decorClose{font-family:var(--display);font-size:1.15rem;background:none;border:2px solid var(--navy);border-radius:12px;color:var(--navy);padding:0 .6em;cursor:pointer}
+#shopClose,#mapsClose,#decorClose,.appSheet .closeBtn{font-family:var(--display);font-size:1.15rem;background:none;border:2px solid var(--navy);border-radius:12px;color:var(--navy);padding:0 .6em;cursor:pointer}
 #shopStats{margin:.2em 0 .6em;font-size:1.05rem;color:#4a6680}
 #shopList{display:flex;flex-direction:column;gap:10px}
 .row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-top:1.5px dashed rgba(9,45,79,.3);padding-top:10px}
@@ -38,13 +38,25 @@ canvas{display:block;width:100%;height:calc(100% - var(--dock));touch-action:man
 .buy:disabled{background:#eef1f4;color:#8195a8;border-color:#8195a8;box-shadow:none;cursor:default}
 @media (max-width:420px){.chip{font-size:1.05rem}#hint{font-size:.9rem}}
 /* the home dock: every Korong app is one tap away (the meadow is the home screen) */
-:root{--dock:calc(86px + env(safe-area-inset-bottom,0px))}
-#dock{position:absolute;left:0;right:0;bottom:0;height:var(--dock);box-sizing:border-box;padding:8px max(10px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(10px,env(safe-area-inset-left,0px));
-  background:var(--milk);border-top:2px solid var(--navy);display:flex;justify-content:space-around;align-items:flex-start;z-index:3}
-#dock a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--navy);font-family:var(--display);font-weight:700;font-size:.92rem;width:64px;position:relative}
-#dock img{width:46px;height:46px;border-radius:14px;border:2px solid var(--navy);box-shadow:0 2px 0 var(--navy);background:#fff}
-#dock a:active img{transform:translateY(2px);box-shadow:none}
-#dock a:focus-visible{outline:3px solid var(--blush);outline-offset:3px;border-radius:12px}
+:root{--row:86px;--dock:calc(var(--row) + 58px + env(safe-area-inset-bottom,0px))}
+/* the note box sits on the dock: one panel, two rows */
+#noteForm{position:absolute;left:0;right:0;bottom:calc(var(--row) + env(safe-area-inset-bottom,0px));height:58px;box-sizing:border-box;padding:9px max(12px,env(safe-area-inset-right,0px)) 5px max(12px,env(safe-area-inset-left,0px));
+  background:var(--milk);border-top:2px solid var(--navy);display:flex;gap:8px;justify-content:center;z-index:3}
+#noteBox{flex:1;min-width:0;max-width:560px;box-sizing:border-box;height:44px;resize:none;font-family:var(--display);font-size:1.15rem;line-height:1.3;color:var(--navy);background:#fff;border:2px solid var(--navy);border-radius:16px 12px 18px 14px;padding:8px 12px}
+#noteBox::placeholder{color:#4a6680;opacity:1}
+#noteBtn{flex:none;font-family:var(--display);font-weight:700;font-size:1.15rem;color:var(--navy);background:#ffe9a8;border:2px solid var(--navy);border-radius:14px;padding:0 .9em;height:42px;box-shadow:0 2px 0 var(--navy);cursor:pointer}
+#noteBox:focus-visible,#noteBtn:focus-visible,.closeBtn:focus-visible{outline:3px solid var(--blush);outline-offset:2px}
+#dock{position:absolute;left:0;right:0;bottom:0;height:calc(var(--row) + env(safe-area-inset-bottom,0px));box-sizing:border-box;padding:6px max(10px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(10px,env(safe-area-inset-left,0px));
+  background:var(--milk);display:flex;justify-content:space-around;align-items:flex-start;z-index:3}
+#dock a,#dock button,.apps a,.apps button{box-sizing:border-box;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--navy);font-family:var(--display);font-weight:700;font-size:.92rem;width:64px;position:relative}
+#dock img,.apps img,.dots{box-sizing:border-box;width:50px;height:50px;object-fit:cover;object-position:top;border-radius:14px;border:2px solid var(--navy);box-shadow:0 2px 0 var(--navy);background:#fff}
+#dock a:active img,#dock button:active img,.apps a:active img,.apps button:active img{transform:translateY(2px);box-shadow:none}
+.dots{display:grid;place-items:center;font-size:1.6rem;line-height:1}
+#dueBadge{position:absolute;top:-4px;right:2px;min-width:22px;height:22px;box-sizing:border-box;padding:0 5px;border:2px solid var(--navy);border-radius:999px;background:var(--blush);font-size:.9rem;line-height:18px;text-align:center}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:16px 8px;justify-items:center;padding:14px 0 6px}
+.apps a,.apps button{width:84px;font-size:1.1rem}
+.apps img{width:64px;height:64px;border-radius:18px}
+#dock a:focus-visible,#dock button:focus-visible,.apps a:focus-visible,.apps button:focus-visible{outline:3px solid var(--blush);outline-offset:3px;border-radius:12px}
 /* login link inside the shop sheet */
 .acct{margin-top:.9em;padding-top:.8em;border-top:2px dashed rgba(9,45,79,.2);text-align:center}
 .acct p{margin:0 0 .5em;color:#4a6680;font-size:1.05rem}
@@ -78,5 +90,5 @@ canvas{display:block;width:100%;height:calc(100% - var(--dock));touch-action:man
 
 @media (prefers-reduced-motion:reduce){
   #hint,#happyBar,#toast{transition:none}
-  #playBtn:active,#shopBtn:active,#mapBtn:active,#decorBtn:active,#dock a:active img{transform:none}
+  #playBtn:active,#shopBtn:active,#mapBtn:active,#decorBtn:active,#dock a:active img,#dock button:active img,.apps a:active img,.apps button:active img{transform:none}
 }

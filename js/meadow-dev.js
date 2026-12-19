@@ -8,7 +8,7 @@ import { mountDevNotes } from './devnotes.js';
 // [element id, screen name], top-most first: the fortune sheet (z-index 6) opens over the others;
 // gameLayer and placeBar share z-index 5 and the game comes later in index.html, so it wins
 export const WINDOWS = [
-  ['fortune', '운세 쪽지'], ['shop', '상점'], ['maps', '지도'], ['decor', '꾸미기'], ['gameLayer', '간식 캐치'], ['placeBar', '꾸미기'],
+  ['fortune', '운세 쪽지'], ['shop', '상점'], ['maps', '지도'], ['decor', '꾸미기'], ['games', '게임'], ['more', '더보기'], ['gameLayer', '간식 캐치'], ['placeBar', '꾸미기'],
 ];
 export function screenName(openIds) {
   const hit = WINDOWS.find(([id]) => openIds.includes(id));
