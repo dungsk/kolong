@@ -28,6 +28,7 @@ const GIFT_REACTIONS = {
   med: { pose: 'lying-small', face: 'tired', line: '명상 선물 받고 포근해졌어', hearts: 1 },
   diary: { pose: 'curious', face: 'curious', line: '노트 선물이다! 오늘은 어땠어?', hearts: 2, tilt: -.13 },
   saju: { pose: 'surprised', face: 'surprised', line: '사주 선물에 눈이 동그래졌어', hearts: 3 },
+  bingo: { pose: 'main-hearts', face: 'love', line: '도장 찍었구나! 나 양 아니야', hearts: 3, hop: true },
   award: { pose: 'love', face: 'love', line: '상 받았다며? 나도 좀 보여 줘', hearts: 5, hop: true },
   three: { pose: 'main-hearts', face: 'love', line: '달력 뜯었구나! 사흘만 하면 돼', hearts: 3, hop: true },
   study: { pose: 'main-hearts', face: 'love', line: '공부 선물이다! 한 줄 쌓였네', hearts: 4, hop: true },
