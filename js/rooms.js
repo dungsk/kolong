@@ -19,6 +19,7 @@ export const FLOORS = [
     money('jar', '적금 계산기', '이자가 붕어빵 몇 마리'), money('apt', '청약 가점 계산기', '나는 몇 층일까'), money('quit', '사표 계산기', '며칠 버틸 수 있나'),
     money('cancalc', '깡통 계산기', '내 보증금 얼마 남나', 'can'), money('type', '지갑 관상', '질문 아홉 개로 보기'), money('leak', '줄줄 계산기', '월급 욕조 구멍 막기'),
     money('loan', '영끌 계산기', '갚고 나면 치킨 몇 마리'), money('parrot', '껄무새 계산기', '그때 샀으면 지금'), money('rent', '한 달 값', '전세랑 월세 견주기'),
+    ['town', '동네 임장', '실제 지도 걸으며 뻥 잡기', '../kolong-visit/town.html', '../kolong-visit/towns/seongsu.webp'], ['visit', '임장노트', '집 볼 때 하나씩 확인', '../kolong-visit/', 'rooms/visit.webp'],
   ]],
   ['공부하고 딴짓하는 층', [
     desk('bluff', '뻥 잡기', '코롱이 거짓말 잡기', '#bluff'), desk('know', '지식 탑', '적은 만큼 책이 쌓임', '#tower'), desk('bingo', '새해 빙고', '쉬운 다짐 열여섯 개'),
