@@ -8,13 +8,13 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* Layout: one-screen arcade card - HUD strip on top, hand-drawn play field fills the rest. Single light look on purpose (picture-book sky). */
 :root{
   --sky:#e6f2fb; --sky-deep:#c9e3f5; --navy:#092d4f; --milk:#fffdf8;
   --blush:#f49ab0; --gold:#ffd25e; --grass:#d7edd0; --ink-soft:#4a6680;
-  --display:'Gaegu','Comic Sans MS',cursive; --body:'Gowun Dodum',system-ui,sans-serif;
+  --display:'Pretendard Variable',Pretendard,'Noto Sans KR',system-ui,sans-serif; --body:var(--display);
   color-scheme:light;
 }
 [hidden]{display:none!important}
@@ -388,7 +388,7 @@ function drawFx() {
     if (f.k === 'txt') {
       const life = f.big ? 1.4 : .8, a = clamp(1 - f.t / life, 0, 1);
       ctx.globalAlpha = a;
-      ctx.font = `700 ${f.big ? 30 : 22}px Gaegu, 'Comic Sans MS', cursive`;
+      ctx.font = `700 ${f.big ? 30 : 22}px 'Pretendard Variable', Pretendard, sans-serif`;
       ctx.textAlign = 'center';
       ctx.lineWidth = 5; ctx.strokeStyle = '#fffdf8'; ctx.strokeText(f.txt, f.x, f.y);
       ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y);

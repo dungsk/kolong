@@ -32,7 +32,7 @@ function decorThings() {
 
 /* ---------- placing: the next tap on the ground puts the thing there ---------- */
 let placing = null;
-cv.addEventListener('pointerdown', e => {
+cv.addEventListener('click', e => {
   if (!placing) return;
   e.stopImmediatePropagation(); e.preventDefault();
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = clamp(((e.clientY - r.top) / r.height * H - minY()) / (maxY() - minY()), 0, 1);

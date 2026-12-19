@@ -744,7 +744,7 @@ function drawHouse() {
   ctx.fillStyle = '#2c4a6a';
   ctx.beginPath(); ctx.moveTo(x - s * .2, y); ctx.lineTo(x - s * .2, y - s * .3); ctx.arc(x, y - s * .3, s * .2, Math.PI, 0); ctx.lineTo(x + s * .2, y); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = MILK; ctx.beginPath(); ctx.rect(x - s * .2, y - s * .66, s * .4, s * .14); ctx.fill(); ctx.lineWidth = 1.4; ctx.stroke();
-  ctx.fillStyle = NAVY; ctx.font = `700 ${Math.round(s * .12)}px Gaegu, cursive`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = NAVY; ctx.font = `700 ${Math.round(s * .12)}px 'Pretendard Variable', Pretendard, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('코롱', x, y - s * .59); ctx.textBaseline = 'alphabetic';
 }
 function drawBowl() {
@@ -774,7 +774,8 @@ function propThings() {
 
 /* ---------- input ---------- */
 function hitK(x, y) { const b = kBox; return x > b.x + b.w * .1 && x < b.x + b.w * .9 && y > b.y + b.h * .05 && y < b.y + b.h; }
-cv.addEventListener('pointerdown', e => {
+// click, not pointerdown: the page scrolls, and a drag that starts on the meadow must not spend bones
+cv.addEventListener('click', e => {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   hideHint();
   if (hitK(x, y)) {
@@ -832,6 +833,7 @@ function frame(now) {
     applyOffline(); hudIdle(true); if (!greeted) decide(); collectSoon();
   }
   while (rem > 0) { const dt = Math.min(rem, .04); rem -= dt; step(dt); }
+  if (scrollY > H) { requestAnimationFrame(frame); return; } // scrolled past: Korong lives on, nothing is drawn
 
   const date = new Date();
   const sceneTime = soft ? 0 : clock;
@@ -846,7 +848,7 @@ function frame(now) {
   drawBugs(sceneTime, night);
   if (MAP.air && !soft) MAP.air(clock, night);
   for (const h of hearts) drawHeart(h.x, h.y, h.s, clamp(1 - h.t / 1.3, 0, 1));
-  ctx.font = "700 20px Gaegu, 'Comic Sans MS', cursive"; ctx.textAlign = 'center';
+  ctx.font = "700 20px 'Pretendard Variable', Pretendard, sans-serif"; ctx.textAlign = 'center';
   for (const z of zz) { ctx.globalAlpha = clamp(1 - z.t / 2.2, 0, 1); ctx.fillStyle = night > .4 ? '#fffbe6' : NAVY; ctx.fillText('z', z.x, z.y); }
   ctx.globalAlpha = 1;
   if (night > .4) { ctx.fillStyle = 'rgba(16,26,60,.22)'; ctx.fillRect(0, horizon(), W, H); }
@@ -885,6 +887,8 @@ requestAnimationFrame(frame);
 window.Meadow = {
   ID, LINK, toast, save: saveIdle,
   collect: collectBones,
+  // the grass colour now, so the page below can be the same land
+  look() { const d = new Date(), [, , grass, night] = MAP.sky(d.getHours() + d.getMinutes() / 60); return { grass, night: night > .4 }; },
   // levelsChanged: upgrades came from another device, so the meadow is rebuilt (flowers, butterflies, ball)
   refresh(levelsChanged) { wallet(); if (levelsChanged) { makeScenery(); makeBugs(); if (lv('ball') && !BALL.on) placeBall(); } hudIdle(true); if (!$('shop').hidden) renderShop(); },
 };

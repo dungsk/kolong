@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>코롱이 평원</title>
+<meta name="description" content="코롱이가 사는 평원. 공부, 게임, 일기, 메모를 여기서 시작해요">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="sprites/front.webp">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/meadow.css">
 <link rel="stylesheet" href="css/fortune.css">
 <script src="js/meadow.js" defer></script>
@@ -20,51 +21,70 @@
 </head>
 <body>
 <div id="wrap">
-  <canvas id="cv" aria-label="코롱이가 평원에서 노는 화면. 코롱이를 누르면 쓰다듬고, 풀밭을 누르면 간식을 놓습니다."></canvas>
-  <div id="meadowHud">
-    <div class="chip" id="status" role="status">코롱이가 바람 쐬는 중</div>
-    <div class="chip" id="count">뼈다귀 0</div>
-    <div class="chip" id="happy">행복 <span class="bar"><span id="happyBar"></span></span> <span id="happyNum">70</span></div>
+  <section id="hero" aria-label="평원">
+    <canvas id="cv" aria-label="코롱이가 평원에서 노는 화면. 코롱이를 누르면 쓰다듬고, 풀밭을 누르면 간식을 놓습니다."></canvas>
+    <header id="meadowHud">
+      <div><h1>코롱이 평원</h1><p id="status" role="status">코롱이가 바람 쐬는 중</p></div>
+      <div id="wallet"><div id="count">뼈다귀 0</div><div id="happy">행복 <span class="bar"><span id="happyBar"></span></span> <span id="happyNum">70</span></div></div>
+    </header>
+    <p id="hint">코롱이는 쓰다듬고, 풀밭에는 간식을 놓아 주세요</p>
     <div id="locationActions">
       <button id="mapBtn" type="button">지도</button>
       <button id="decorBtn" type="button">꾸미기</button>
+      <button id="shopBtn" type="button">상점</button>
     </div>
-    <div id="toast" hidden></div>
-  </div>
-  <button id="shopBtn" type="button">상점</button>
-  <button id="playBtn" type="button" hidden>간식 캐치</button>
-  <div id="placeBar" hidden><span id="placeText"></span><button id="placeCancel" type="button">그만</button></div>
+    <button id="playBtn" type="button" hidden>간식 캐치</button>
+    <div id="placeBar" hidden><span id="placeText"></span><button id="placeCancel" type="button">그만</button></div>
+  </section>
+
+  <main>
+    <div id="land">
+      <form id="noteForm" autocomplete="off">
+        <textarea id="noteBox" rows="1" placeholder="메모하거나 링크 붙여 넣기" aria-label="메모하거나 링크 붙여 넣기" enterkeyhint="send"></textarea>
+        <button id="noteBtn" type="submit">메모</button>
+      </form>
+      <div class="band"><nav class="in" id="main" aria-label="주요 기능">
+        <a class="tile lav" href="../kolong-desk/#study"><b>공부</b><span id="studyLine">영상 보고 한 줄씩</span><i id="dueBadge" hidden aria-hidden="true"></i><img src="sprites/curious.webp" alt=""></a>
+        <a class="tile honey" href="#pond"><b>게임</b><span>한 판 하고 갈래?</span><img src="sprites/surprised.webp" alt=""></a>
+        <a class="tile sky short" href="../kolong-diary/"><b>일기</b><span>오늘 하루 한 장</span><img src="sprites/love.webp" alt=""></a>
+        <a class="tile rose short" href="../kolong-desk/#memo"><b>메모</b><span id="memoLine">적어 둔 것 찾기</span><img src="sprites/front.webp" alt=""></a>
+      </nav></div>
+      <svg class="hill" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 70V34C150 8 310 6 470 26S800 52 960 28 1140 12 1205 22V70Z"/></svg>
+    </div>
+
+    <section id="pond"><div class="band"><div class="in">
+      <h2>심심하면 한 판</h2>
+      <div id="play">
+        <a class="tile honey" id="arcade" href="../kolong-arcade/"><b>오락실</b><span>한 판 20초, 손가락 하나로</span>
+          <ul><li>다 박살내기</li><li>코롱이 합치기</li><li>몰래 딴짓하기</li><li>코롱이 던지기</li><li>어깨 걸어~</li><li>뚱뚱 코롱이</li><li>코롱이 탑 쌓기</li></ul>
+          <img src="../kolong-arcade/surprised.webp" alt="" loading="lazy"></a>
+        <div class="two">
+          <a class="tile milk" href="../kolong-brain/"><b>두뇌</b><span>코롱이와 머리싸움</span><img src="sprites/mung.webp" alt="" loading="lazy"></a>
+          <button class="tile rose" id="snackGame" type="button"><b>간식 캐치</b><span>점수만큼 뼈다귀</span><img src="sprites/main-hearts.webp" alt="" loading="lazy"></button>
+        </div>
+      </div></div></div>
+      <svg class="hill" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 70V20C180 40 340 50 520 32S850 4 1010 18 1150 40 1205 34V70Z"/></svg>
+    </section>
+
+    <section id="sand"><div class="band"><div class="in">
+      <div id="daily"><div><h2>매일 조금씩</h2><img src="sprites/lying.webp" alt="" loading="lazy"></div>
+        <ul>
+          <li><a href="../kolong-walk/"><img src="../kolong-walk/icon-192.png" alt="" loading="lazy"><b>산책</b><span>습관 하나에 코롱이가 한 걸음</span></a></li>
+          <li><a href="../kolong-meditation/"><img src="../kolong-meditation/icon-192.png" alt="" loading="lazy"><b>명상</b><span>코롱이랑 짧게 숨 쉬기</span></a></li>
+          <li><a href="../kolong-saju/"><img src="../kolong-saju/icon-192.png" alt="" loading="lazy"><b>사주</b><span>오늘의 운세와 궁합</span></a></li>
+          <li><a href="../kolong-lunch/"><img src="../kolong-lunch/icon-192.png" alt="" loading="lazy"><b>점심</b><span>오늘 뭐 먹을지 고르기</span></a></li>
+          <li><a href="../kolong-sasang/"><img src="../kolong-sasang/icon-192.png" alt="" loading="lazy"><b>사상</b><span>내 체질과 맞는 음식</span></a></li>
+        </ul>
+      </div>
+      <footer><p>공부 한 줄, 일기, 산책, 명상을 하면 코롱이에게 뼈다귀가 와요.</p><p>기록은 내 기기와 내 구글 드라이브에만 남아요.</p></footer>
+    </div></div></section>
+  </main>
+
+  <div id="toast" hidden></div>
   <div id="gameLayer" hidden></div>
-  <div id="shop" hidden role="dialog" aria-label="코롱이네 상점"><div class="sheet"><div class="shopHead"><b>코롱이네 상점</b><button id="shopClose" type="button">닫기</button></div><p id="shopStats"></p><div id="shopList"></div><p style="margin:.9em 0 0;text-align:center;color:#4a6680">공부 한 줄, 일기, 산책 습관, 명상을 하면 뼈다귀가 와요</p><div id="acct" class="acct"></div></div></div>
+  <div id="shop" hidden role="dialog" aria-label="코롱이네 상점"><div class="sheet"><div class="shopHead"><b>코롱이네 상점</b><button id="shopClose" type="button">닫기</button></div><p id="shopStats"></p><div id="shopList"></div><p class="note">공부 한 줄, 일기, 산책 습관, 명상을 하면 뼈다귀가 와요</p><div id="acct" class="acct"></div></div></div>
   <div id="maps" hidden role="dialog" aria-label="지도"><div class="sheet"><div class="shopHead"><b>어디서 놀까?</b><button id="mapsClose" class="closeBtn" type="button">닫기</button></div><p id="mapsStats"></p><div id="mapsList"></div><p class="note">벚꽃길·눈밭·별빛 캠핑은 다른 코롱이 앱에서 열 수 있어요</p></div></div>
   <div id="decor" hidden role="dialog" aria-label="꾸미기"><div class="sheet"><div class="shopHead"><b>꾸미기</b><button id="decorClose" type="button">닫기</button></div><p id="decorStats"></p><div id="decorList"></div><p class="note">산 소품은 지도마다 3개까지 놓을 수 있어요</p></div></div>
-  <div id="games" class="appSheet" hidden role="dialog" aria-label="게임"><div class="sheet"><div class="shopHead"><b>게임</b><button id="gamesClose" class="closeBtn" type="button">닫기</button></div>
-    <div class="apps">
-      <a href="../kolong-arcade/"><img src="sprites/surprised.webp" alt="">오락실</a>
-      <a href="../kolong-brain/"><img src="../kolong-brain/icon-192.png" alt="">두뇌</a>
-      <button id="snackGame" type="button"><img src="sprites/love.webp" alt="">간식 캐치</button>
-    </div></div></div>
-  <div id="more" class="appSheet" hidden role="dialog" aria-label="더보기"><div class="sheet"><div class="shopHead"><b>더보기</b><button id="moreClose" class="closeBtn" type="button">닫기</button></div>
-    <div class="apps">
-      <a href="../kolong-walk/"><img src="../kolong-walk/icon-192.png" alt="">산책</a>
-      <a href="../kolong-meditation/"><img src="../kolong-meditation/icon-192.png" alt="">명상</a>
-      <a href="../kolong-saju/"><img src="../kolong-saju/icon-192.png" alt="">사주</a>
-      <a href="../kolong-timesheet/"><img src="../kolong-timesheet/icon-192.png" alt="">타임시트</a>
-      <a href="../kolong-lunch/"><img src="../kolong-lunch/icon-192.png" alt="">점심</a>
-      <a href="../kolong-sasang/"><img src="../kolong-sasang/icon-192.png" alt="">사상</a>
-    </div></div></div>
-  <form id="noteForm" autocomplete="off">
-    <textarea id="noteBox" rows="1" placeholder="메모하거나 링크 붙여 넣기" aria-label="메모하거나 링크 붙여 넣기" enterkeyhint="send"></textarea>
-    <button id="noteBtn" type="submit">메모</button>
-  </form>
-  <nav id="dock" aria-label="코롱이 앱">
-    <a id="studyLink" href="../kolong-desk/#study"><img src="../kolong-desk/icon-192.png" alt="">공부<span id="dueBadge" hidden></span></a>
-    <button id="gamesBtn" type="button"><img src="sprites/surprised.webp" alt="">게임</button>
-    <a href="../kolong-diary/"><img src="../kolong-diary/icon-192.png" alt="">일기</a>
-    <a href="../kolong-desk/#memo"><img src="sprites/front.webp" alt="">메모</a>
-    <button id="moreBtn" type="button"><span class="dots" aria-hidden="true">···</span>더보기</button>
-  </nav>
-  <div id="hint">코롱이를 누르면 쓰다듬기 · 풀밭을 누르면 간식(뼈다귀 2개) · 켜 두면 뼈다귀가 모여요</div>
 </div>
 </body>
 </html>
