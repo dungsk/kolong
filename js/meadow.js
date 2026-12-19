@@ -460,6 +460,7 @@ function drawOne(k, h, moving, alpha) {
   ctx.globalAlpha = alpha;
   if (isRig) drawRig(k, w, h, moving && !reduceMotion.matches);
   else ctx.drawImage(im, -w / 2, -h, w, h);
+  window.Meadow.dress?.(ctx, k, w, h); // clothes from the mall (js/home.js)
   ctx.globalAlpha = 1;
 }
 

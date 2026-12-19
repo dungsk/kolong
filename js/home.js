@@ -2,6 +2,7 @@
 // A note only waits here (js/inbox.js); kolong-desk takes it in the next time it is opened.
 import { readInput, drop, peek, isSend } from './inbox.js';
 import { dueCount } from './core.js';
+import { dress, icon } from './wear.js';
 
 const $ = id => document.getElementById(id);
 const toast = (msg, secs) => window.Meadow.toast(msg, secs);
@@ -31,6 +32,20 @@ function news() {
   $('memoLine').textContent = memos ? `새 메모 ${memos}개` : '적어 둔 것 찾기';
 }
 
+/* ---------- the mall: what Korong wears, and what is in the bankbook ---------- */
+const left = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+let worn = null;
+window.Meadow.dress = (g, pose, w, h) => dress(g, pose, w, h, worn);
+function mall() {
+  worn = left('kolong-wear');
+  const money = +left('kolong-mall-sum')?.money || 0;
+  $('mallLine').textContent = money > 0 ? `통장에 ${money.toLocaleString('ko-KR')}원` : '공부하고 번 월급으로 플렉스';
+}
+{
+  const g = $('mallGoods').getContext('2d');
+  for (const [id, x, y, size] of [['tote', 100, 118, 168], ['crown', 290, 128, 168], ['shades', 468, 130, 150]]) icon(g, id, x, y, size);
+}
+
 /* ---------- the page is the same land as the meadow ---------- */
 let shown = '';
 function paint() {
@@ -41,11 +56,11 @@ function paint() {
   document.documentElement.classList.toggle('night', night);
 }
 
-const wake = () => { news(); paint(); };
+const wake = () => { news(); mall(); paint(); };
 wake(); label();
 setInterval(paint, 1000); // another map or another hour
 addEventListener('pageshow', wake);
-addEventListener('storage', e => { if (e.key === 'kolong-desk-sum' || e.key === 'kolong-inbox') news(); });
+addEventListener('storage', e => { if (e.key === 'kolong-desk-sum' || e.key === 'kolong-inbox') news(); if (e.key === 'kolong-wear' || e.key === 'kolong-mall-sum') mall(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 
 $('snackGame').addEventListener('click', () => $('playBtn').click());
