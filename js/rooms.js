@@ -6,13 +6,13 @@ const desk = (id, name, say, at = `${id}.html`) => [id, name, say, `../kolong-de
 const rest = (id, name, say) => [id, name, say, `../kolong-meditation/meong.html#${id}`, `rooms/${id}.webp`];
 export const FLOORS = [
   ['웃긴 게임 층', [
-    game('sniff', '돈 냄새 탐지기', '모래밭에서 지갑 찾기'), game('plate', '까먹기 전에', '떨어지기 직전에 돌리기'), game('boat', '욕심은 바다로', '기능 버리고 출시하기'), game('montage', '코롱이 몽타주', '안 보고 그려서 수배하기'), game('slice', '구독 썰기', '안 쓰는 구독 싹둑'), game('mochi', '떡메 치기', '박자 맞춰 쿵덕'),
+    game('pipe', '어디가 막혔지', '관 돌려서 요청 보내기'), game('sniff', '돈 냄새 탐지기', '모래밭에서 지갑 찾기'), game('plate', '까먹기 전에', '떨어지기 직전에 돌리기'), game('boat', '욕심은 바다로', '기능 버리고 출시하기'), game('montage', '코롱이 몽타주', '안 보고 그려서 수배하기'), game('slice', '구독 썰기', '안 쓰는 구독 싹둑'), game('mochi', '떡메 치기', '박자 맞춰 쿵덕'),
     game('bug', '버그 아니고 기능입니다', '코드 갉아 먹는 벌레 잡기'), game('stone', '돌멩이 장사', '돌을 얼마에 팔까'), game('rush', '정신없는 3초', '3초짜리 게임이 계속'),
     game('claw', '인형 뽑기', '코롱이 인형 열두 가지'), game('leave', '마주치면 회식', '들키지 않고 퇴근'), game('gum', '거품 터지기 전에', '언제 팔지가 문제'),
     game('save', '저장 안 했는데', '날아가기 전에 저장'), game('nap', '딱 5분만', '모기와 알람 막기'), game('order', '시킨 대로 했는데요', '또렷하게 시켜야 함'),
     game('can', '깡통 감별사', '도장 찍을까 튈까'), game('bath', '코롱이 목욕탕', '때 밀고 털기'), game('pay', '월급 지키기', '뻗는 손을 찰싹'),
     game('stamp', '묻지 마 결재', 'AI가 올린 명령 심사'), game('subway', '지옥철', '터지기 전에 손 떼기'), game('hair', '코롱 미용실', '주문대로 밀어 주기'),
-    game('ramen', '한밤의 라면집', '손님이 화나기 전에'), game('fish', '코롱이 낚시', '뭐가 걸릴지 모름'), game('wrap', '뽁뽁이', '그냥 터뜨리기'), game('run', '명품 오픈런', '문 열리면 뛰기'), game('house', '코롱이 임장', '하자 셋 찾아내기'), game('race', '투자법 달리기', '여섯 마리 중에 고르기'), game('stock', '어깨 걸어~', '진짜 코스피 맞추기'),
+    game('ramen', '한밤의 라면집', '손님이 화나기 전에'), game('fish', '코롱이 낚시', '뭐가 걸릴지 모름'), game('wrap', '뽁뽁이', '그냥 터뜨리기'), game('run', '명품 오픈런', '문 열리면 뛰기'), game('house', '코롱이 임장', '하자 셋 찾아내기'), game('race', '투자법 달리기', '여섯 마리 중에 고르기'), game('stock', '어깨 걸어~', '진짜 코스피 맞추기'), game('smash', '다 박살내기', '싫은 것 15초 박살'),
   ]],
   ['돈 세는 층', [
     money('chart', '차트 점쟁이', '골든크로스면 오를까'), money('lotto', '로또 계산기', '1등까지 몇 년'), money('nag', '잔소리 계산서', '들은 말에 값 매기기'),
