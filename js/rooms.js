@@ -15,6 +15,7 @@ export const FLOORS = [
     game('ramen', '한밤의 라면집', '손님이 화나기 전에'), game('fish', '코롱이 낚시', '뭐가 걸릴지 모름'), game('wrap', '뽁뽁이', '그냥 터뜨리기'), game('run', '명품 오픈런', '문 열리면 뛰기'), game('house', '코롱이 임장', '하자 셋 찾아내기'), game('race', '투자법 달리기', '여섯 마리 중에 고르기'), game('stock', '어깨 걸어~', '진짜 코스피 맞추기'), game('smash', '다 박살내기', '싫은 것 15초 박살'),
   ]],
   ['돈 세는 층', [
+    money('buy', '살까 말까', '진짜 장부 보고 몰빵'), ['rocket', '급등주 찾기', '차트 넷 중 하나는 두 배', '../kolong-money/buy.html#rocket', 'rooms/rocket.webp'],
     money('chart', '차트 점쟁이', '골든크로스면 오를까'), money('lotto', '로또 계산기', '1등까지 몇 년'), money('nag', '잔소리 계산서', '들은 말에 값 매기기'),
     money('jar', '적금 계산기', '이자가 붕어빵 몇 마리'), money('apt', '청약 가점 계산기', '나는 몇 층일까'), money('quit', '사표 계산기', '며칠 버틸 수 있나'),
     money('cancalc', '깡통 계산기', '내 보증금 얼마 남나', 'can'), money('type', '지갑 관상', '질문 아홉 개로 보기'), money('leak', '줄줄 계산기', '월급 욕조 구멍 막기'),
