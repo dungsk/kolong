@@ -1,0 +1,32 @@
+// The building on rooms.html: every room is something that was made, floor by floor from the top.
+// [id, name, line under it, address]. A game's picture comes from the arcade, the others are in rooms/.
+const game = (id, name, say) => [id, name, say, `../kolong-arcade/#${id}`, `../kolong-arcade/g/${id}-s.webp`];
+const money = (id, name, say, file = id) => [id, name, say, `../kolong-money/${file}.html`, `rooms/${id}.webp`];
+const desk = (id, name, say, at = `${id}.html`) => [id, name, say, `../kolong-desk/${at}`, `rooms/${id}.webp`];
+const rest = (id, name, say) => [id, name, say, `../kolong-meditation/meong.html#${id}`, `rooms/${id}.webp`];
+export const FLOORS = [
+  ['웃긴 게임 층', [
+    game('montage', '코롱이 몽타주', '안 보고 그려서 수배하기'), game('slice', '구독 썰기', '안 쓰는 구독 싹둑'), game('mochi', '떡메 치기', '박자 맞춰 쿵덕'),
+    game('bug', '버그 아니고 기능입니다', '코드 갉아 먹는 벌레 잡기'), game('stone', '돌멩이 장사', '돌을 얼마에 팔까'), game('rush', '정신없는 3초', '3초짜리 게임이 계속'),
+    game('claw', '인형 뽑기', '코롱이 인형 열두 가지'), game('leave', '마주치면 회식', '들키지 않고 퇴근'), game('gum', '거품 터지기 전에', '언제 팔지가 문제'),
+    game('save', '저장 안 했는데', '날아가기 전에 저장'), game('nap', '딱 5분만', '모기와 알람 막기'), game('order', '시킨 대로 했는데요', '또렷하게 시켜야 함'),
+    game('can', '깡통 감별사', '도장 찍을까 튈까'), game('bath', '코롱이 목욕탕', '때 밀고 털기'), game('pay', '월급 지키기', '뻗는 손을 찰싹'),
+    game('stamp', '묻지 마 결재', 'AI가 올린 명령 심사'), game('subway', '지옥철', '터지기 전에 손 떼기'), game('hair', '코롱 미용실', '주문대로 밀어 주기'),
+    game('ramen', '한밤의 라면집', '손님이 화나기 전에'), game('fish', '코롱이 낚시', '뭐가 걸릴지 모름'), game('wrap', '뽁뽁이', '그냥 터뜨리기'), game('run', '명품 오픈런', '문 열리면 뛰기'),
+  ]],
+  ['돈 세는 층', [
+    money('chart', '차트 점쟁이', '골든크로스면 오를까'), money('lotto', '로또 계산기', '1등까지 몇 년'), money('nag', '잔소리 계산서', '들은 말에 값 매기기'),
+    money('jar', '적금 계산기', '이자가 붕어빵 몇 마리'), money('apt', '청약 가점 계산기', '나는 몇 층일까'), money('quit', '사표 계산기', '며칠 버틸 수 있나'),
+    money('cancalc', '깡통 계산기', '내 보증금 얼마 남나', 'can'), money('type', '지갑 관상', '질문 아홉 개로 보기'), money('leak', '줄줄 계산기', '월급 욕조 구멍 막기'),
+    money('loan', '영끌 계산기', '갚고 나면 치킨 몇 마리'), money('parrot', '껄무새 계산기', '그때 샀으면 지금'), money('rent', '한 달 값', '전세랑 월세 견주기'),
+  ]],
+  ['공부하고 딴짓하는 층', [
+    desk('bluff', '뻥 잡기', '코롱이 거짓말 잡기', '#bluff'), desk('know', '지식 탑', '적은 만큼 책이 쌓임', '#tower'), desk('bingo', '새해 빙고', '쉬운 다짐 열여섯 개'),
+    desk('award', '연말 대상', '자수하고 상 받기'), desk('three', '작심삼일 클럽', '사흘만 하면 성공'), desk('news', '코롱 일보', '내 한 주가 1면에'),
+    desk('court', '코롱 재판소', '미룬 일 자수하기'), desk('focus', '집중', '인형 눈 붙이는 25분'),
+  ]],
+  ['드러눕는 층', [
+    rest('sea', '바다멍', '모래에 쓰면 지워 줌'), rest('train', '기차멍', '어디서 내리더라'), rest('snow', '눈멍', '머리에 눈 쌓임'),
+    rest('rain', '비멍', '김 서린 창에 낙서'), rest('fire', '불멍', '장작 넣어 주기'), ['tank', '물멍', '낚은 물고기가 사는 곳', '../kolong-arcade/#tank', 'rooms/tank.webp'],
+  ]],
+];

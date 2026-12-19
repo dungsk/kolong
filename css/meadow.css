@@ -68,6 +68,10 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:poi
 #main .short{min-height:138px}
 #main .short img{width:82px;height:82px}
 #main .lav img{right:2px}
+#roomsTile{grid-column:1/-1;min-height:136px;background:linear-gradient(#141c48,#43407c);color:var(--milk)}
+#roomsTile b{white-space:nowrap}
+#roomsTile i{position:absolute;right:16px;bottom:0;width:150px;height:56px;border:2.5px solid #1d1836;border-bottom:0;background:conic-gradient(from 90deg at 18px 16px,#b9604a 75%,transparent 0) 5px 5px/28px 25px,linear-gradient(90deg,#ffd56a 33px,#2c3873 33px 61px,#ffd56a 61px 117px,#2c3873 117px)}
+#roomsTile img{right:40px;bottom:49px;width:98px;height:auto}
 .lav{background:#d9d0ff}.honey{background:var(--honey)}.sky{background:#c5e6fb}.rose{background:#ffc9d5}.milk{background:var(--milk)}
 .tile #dueBadge{position:absolute;top:14px;right:14px;margin:0;min-width:28px;height:28px;padding:0 8px;border-radius:99px;background:var(--navy);color:#fff;font-size:.95rem;font-weight:700;line-height:28px;text-align:center}
 

@@ -1,0 +1,37 @@
+/* A building at night. Unvisited rooms are dim behind blue glass, a visit turns the light on. */
+:root{--night:#10173d;--wall:#b9604a;--brick:#a4523f;--trim:#f3d9b1;--lamp:#ffd56a;--milk:#fffdf8;--ink:#1d1836;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:#57406f}
+body{margin:0;min-height:100vh;background:linear-gradient(#10173d,#2a2f6b 420px,#57406f 100%) fixed;color:var(--milk);font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',system-ui,sans-serif;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #f49ab0;outline-offset:3px}
+#back{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));left:14px;padding:11px 14px;border-radius:99px;background:#0b1030b0;font-weight:700;font-size:15px}
+header{position:relative;text-align:center;padding:calc(74px + env(safe-area-inset-top,0px)) 18px 0}
+header::before{content:"";position:absolute;inset:0 0 60px;z-index:-1;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.6px),radial-gradient(circle,#ffe9b0 0 1.3px,transparent 2px),radial-gradient(circle,#fff 0 .8px,transparent 1.4px);background-size:97px 83px,181px 137px,61px 71px;background-position:13px 9px,60px 44px,30px 50px;opacity:.65}
+h1{margin:0;font-size:clamp(2.3rem,10.4vw,4.4rem);font-weight:800;line-height:1.08;letter-spacing:-.045em;text-wrap:balance}
+#count{margin:12px 0 16px;font-size:1.06rem;font-weight:600;color:#ffe6a8;font-variant-numeric:tabular-nums}
+#any{font:inherit;min-height:54px;padding:0 26px;border:0;border-radius:18px;background:var(--lamp);color:var(--ink);font-weight:800;font-size:1.12rem;cursor:pointer;box-shadow:0 5px 0 #c08d27}
+#any:active{transform:translateY(4px);box-shadow:0 1px 0 #c08d27}
+#roof{position:relative;height:132px;margin-top:10px}
+#roof img{position:absolute;left:50%;bottom:-9px;width:170px;transform:translateX(-58%);z-index:1}
+#say{position:absolute;z-index:2;left:min(50% + 24px,100% - 172px);top:18px;margin:0;padding:7px 13px;border-radius:15px 15px 15px 3px;background:var(--milk);color:var(--ink);font-weight:700;font-size:.95rem;white-space:nowrap}
+#house{max-width:940px;margin:0 auto;padding:0 10px}
+#floors{border:3px solid var(--ink);border-bottom:0;background-color:var(--wall);background-image:linear-gradient(var(--brick) 2px,transparent 2px),linear-gradient(90deg,var(--brick) 2px,transparent 2px),linear-gradient(90deg,var(--brick) 2px,transparent 2px);background-size:100% 15px,42px 30px,42px 30px;background-position:0 0,0 0,21px 15px;box-shadow:0 -13px 0 -3px var(--trim),0 -13px 0 0 var(--ink)}
+.floor{padding:0 12px 22px}
+.floor h2{margin:0 -12px 16px;padding:9px 14px;background:var(--trim);color:var(--ink);border-block:3px solid var(--ink);font-size:1.14rem;font-weight:800;letter-spacing:-.02em}
+.floor:first-child h2{border-top:0}
+.rooms{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+.rooms a{display:block;text-shadow:0 1px 0 #5c261b}
+.window{position:relative;display:block;overflow:hidden;border:4px solid var(--trim);outline:2.5px solid var(--ink);border-radius:5px;box-shadow:0 7px 0 2px var(--trim),0 9px 0 4px var(--ink);margin:3px 3px 16px;background:#22306b}
+.window img{display:block;width:100%;height:auto;aspect-ratio:10/7;object-fit:cover}
+.window::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#16205a52 0 38%,#8fa5ff40 38% 47%,#16205a52 47% 54%,#8fa5ff33 54% 58%,#16205a52 58%);transition:opacity .4s}
+.lit .window{outline-color:var(--lamp);box-shadow:0 7px 0 2px var(--trim),0 9px 0 4px var(--ink),0 0 26px 7px #ffd56a8c}
+.lit .window::after{opacity:0}
+.lit .window::before{content:"";position:absolute;z-index:1;right:2px;bottom:-5px;width:44px;height:36px;background:url(../../kolong-arcade/head.webp) center bottom/contain no-repeat}
+.rooms b{display:block;font-size:1.06rem;font-weight:800;line-height:1.25;letter-spacing:-.025em;padding:0 2px}
+.rooms small{display:block;margin-top:2px;font-size:.88rem;font-weight:500;line-height:1.35;color:#ffe9d6;padding:0 2px}
+footer{max-width:940px;margin:0 auto;padding:22px 20px calc(30px + env(safe-area-inset-bottom,0px));border-top:3px solid var(--ink);background:#3b4f3f;font-size:.95rem;text-align:center}
+footer p{margin:0}
+@media(min-width:620px){.rooms{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 18px}.floor{padding:0 20px 30px}.floor h2{margin-inline:-20px;padding-inline:20px}#roof{height:176px}#roof img{width:230px}}
+@media(max-width:340px){.rooms b{font-size:.98rem}.rooms small{font-size:.82rem}}
+@media(prefers-reduced-motion:reduce){.window::after{transition:none}}
