@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>나는 이 중에 누구?</title>
+<meta name="description" content="평원 단톡방에 초대됐어요. 답장 여덟 번이면 내가 누구 과인지 나와요">
+<link rel="canonical" href="https://dungsk.github.io/kolong/who.html">
+<meta property="og:title" content="나는 이 중에 누구?"><meta property="og:description" content="단톡방 답장 여덟 번. 나랑 똑같은 애가 있다"><meta property="og:type" content="website"><meta property="og:url" content="https://dungsk.github.io/kolong/who.html"><meta property="og:image" content="https://dungsk.github.io/kolong/rooms/who-og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#dcebdc">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/friends.css">
+<script defer src="../kolong-arcade/stat.js?v=7"></script>
+<script type="module" src="js/who.js"></script>
+</head>
+<body class="who">
+<main id="start" tabindex="-1">
+<p class="bar"><a href="./">‹ 평원</a><a href="friends.html">친구들 소개</a></p>
+<h1 id="title">나는 이 중에<br>누구?</h1><div id="faces" aria-hidden="true"></div>
+<p id="hi">평원 단톡방에 초대됐어요. 답장 여덟 번이면 들켜요.</p>
+<form id="join" novalidate><label><span>이름</span><input id="name" maxlength="8" autocomplete="off" placeholder="나"></label><button class="big">단톡방 들어가기</button></form>
+</main>
+<main id="room" tabindex="-1" hidden>
+<p class="bar"><button type="button" id="quit">‹ 나가기</button><b>평원 단톡방 8</b></p>
+<ol id="log" aria-live="polite"></ol><div id="picks"></div>
+</main>
+<main id="done" tabindex="-1" hidden>
+<p class="bar"><button type="button" id="again">‹ 처음</button><a href="friends.html">네 컷 만화 보기</a></p>
+<canvas id="poster" role="img"></canvas>
+<button type="button" id="send" class="big">친구도 초대하기</button>
+<section id="us" hidden><div></div><b></b><p></p></section>
+<section id="ties"></section>
+</main>
+</body>
+</html>

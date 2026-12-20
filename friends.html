@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>평원 친구들</title>
+<meta name="description" content="집 한 채를 다섯 마리가 샀다. 코롱이와 친구들이 사기당하고 같이 살게 된 네 컷 만화">
+<link rel="canonical" href="https://dungsk.github.io/kolong/friends.html">
+<meta property="og:title" content="평원 친구들"><meta property="og:description" content="집 한 채를 다섯 마리가 샀다. 네 컷 만화 여덟 편"><meta property="og:type" content="website"><meta property="og:url" content="https://dungsk.github.io/kolong/friends.html"><meta property="og:image" content="https://dungsk.github.io/kolong/rooms/friends-og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#bfe3fb">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/friends.css">
+<script defer src="../kolong-arcade/stat.js?v=7"></script>
+<script type="module" src="js/friends-page.js"></script>
+</head>
+<body>
+<main id="home" tabindex="-1">
+<section id="field"><p class="bar"><a href="./">‹ 평원</a></p>
+<h1>평원<br>친구들</h1><p id="lead">집 한 채를 다섯 마리가 샀다.<br>그래서 같이 산다.</p>
+<div id="crowd" aria-label="누르면 한마디 해요"></div></section>
+<section class="paper"><p id="bio" role="status"></p>
+<a class="big" href="who.html">나는 이 중에 누구?</a>
+<h2>평원 사수 대작전</h2><ol id="toons"></ol></section>
+</main>
+<main id="read" tabindex="-1" hidden>
+<p class="bar"><button type="button" id="back">‹ 친구들</button><b id="no"></b></p>
+<h1 id="title"></h1><div id="cuts"></div>
+<form id="line"><label for="word">마지막 대사, 나라면?</label><div><input id="word" maxlength="28" autocomplete="off" placeholder="한마디 써 보기"><button>바꾸기</button></div></form>
+<button type="button" id="send" class="big">이 만화 보내기</button><button type="button" id="next" class="big dark"></button>
+</main>
+</body>
+</html>

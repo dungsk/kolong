@@ -6,6 +6,8 @@ const desk = (id, name, say, at = `${id}.html`) => [id, name, say, `../kolong-de
 const rest = (id, name, say) => [id, name, say, `../kolong-meditation/meong.html#${id}`, `rooms/${id}.webp`];
 export const FLOORS = [
   ['친구 부르는 층', [
+    ['friends', '평원 사수 대작전', '친구들이 나오는 네 컷 만화', 'friends.html', 'rooms/friends.webp'], ['who', '나는 이 중에 누구', '단톡방 답장 여덟 번', 'who.html', 'rooms/who.webp'],
+    ['island', '사주 무인도', '친구 여섯 중 한 명만 남음', '../kolong-saju/island.html', 'rooms/island.webp'], ['quick', '번개 등기부', '도장 찍어? 튀어?', '../kolong-visit/quick.html', 'rooms/quick.webp'],
     ['hall', '코롱 테스트관', '친구랑 할 것만 모음', '../kolong-saju/test.html', 'rooms/hall.webp'], ['card', '사주 카드 뽑기', '전설이 나올 확률 1%', '../kolong-saju/card.html', 'rooms/card.webp'],
     ['balance', '밸런스 저울', '친구가 내 답 맞히기', '../kolong-saju/balance.html', 'rooms/balance.webp'], ['party', '체질 회식', '고깃집에서 들키는 체질', '../kolong-sasang/party.html', 'rooms/party.webp'],
     ['next', '내년의 나한테 문자', '2027년 열두 달 스포', '../kolong-saju/next.html', 'rooms/next.webp'], ['deed', '계약서 탐정', '등기부에서 함정 찾기', '../kolong-visit/deed.html', 'rooms/deed.webp'],
