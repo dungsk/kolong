@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>만화 자판기</title>
+<meta name="description" content="누구랑 무슨 일이 있었는지 고르면 네 컷 만화가 떨어진다. 이름도 대사도 내 마음대로">
+<link rel="canonical" href="https://dungsk.github.io/kolong/toon.html">
+<meta property="og:title" content="만화 자판기"><meta property="og:description" content="고르면 네 컷 만화가 떨어진다. 이름도 대사도 내 마음대로"><meta property="og:type" content="website"><meta property="og:url" content="https://dungsk.github.io/kolong/toon.html"><meta property="og:image" content="https://dungsk.github.io/kolong/rooms/toon-og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e2513c">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/pull.css">
+<script defer src="../kolong-arcade/stat.js?v=7"></script>
+<script type="module" src="js/pull-page.js"></script>
+</head>
+<body>
+<nav><a href="./">‹ 평원</a><a href="friends.html">만화 열여섯 편</a></nav>
+<main>
+<section id="machine">
+<h1>만화<br>자판기</h1>
+<div class="glass">
+<h2 id="h1">누구한테 생긴 일이야?</h2><div class="faces" id="who" role="group" aria-labelledby="h1"></div>
+<h2 id="h2">옆에는 누가 있었어?</h2><div class="faces" id="with" role="group" aria-labelledby="h2"></div>
+<h2 id="h3">무슨 일인데?</h2><div id="what" role="group" aria-labelledby="h3"></div>
+<h2>이름을 바꿔도 돼</h2><div class="names"><input id="na" maxlength="8" autocomplete="off" aria-label="주인공 이름"><input id="nb" maxlength="8" autocomplete="off" aria-label="옆 친구 이름"></div>
+</div>
+<button type="button" id="pull">네 컷 뽑기</button>
+<button type="button" id="dice">아무거나</button>
+<div class="slot" aria-hidden="true"></div>
+</section>
+<section id="out" tabindex="-1" hidden>
+<p id="from" hidden>친구가 뽑은 만화야</p>
+<h2 id="title"></h2>
+<ol id="cuts"></ol>
+<button type="button" id="send">이 만화 보내기</button><button type="button" id="top">또 뽑기</button>
+</section>
+</main>
+</body>
+</html>

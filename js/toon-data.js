@@ -50,3 +50,58 @@ export const TOONS = [
     { bg: 'snownight', cap: '집은 하나, 식구는 일곱', who: [['manse', 'sleep', 140, 250], ['korong', 'happy', 310, 250], ['mungchi', 'happy', 480, 290], ['naengi', 'sleep', 640, 250], ['hwik', 'mad', 780, 260], ['neo', 'cry', 910, 260], ['kko', 'smug', 1000, 280]], say: [[6, '그럼 제가 한마디만 하겠습니다']], prop: [['house', 300, 560]] },
   ]],
 ];
+
+/** The second book: they need carrots for the rent, so everybody goes to work. The monsters are the ones of the hunting ground. */
+export const WORK = [
+  ['알람 다섯 개', [
+    { bg: 'night', cap: '월세가 밀려서 취직했다', who: [['korong', 'happy', 300, 350], ['mob:alarm', 'happy', 800, 250]], say: [[0, '내일은 진짜 일찍 일어난다. 알람 다섯 개!']] },
+    { bg: 'room', cap: '아침 7시', who: [['korong', 'sleep', 300, 230], ['mob:alarm', 'mad', 800, 340]], say: [[1, '따르릉!'], [0, '5분만...']] },
+    { bg: 'room', cap: '7시 5분, 10분, 15분, 20분', who: [['mob:alarm', 'mad', 150, 210], ['mob:alarm', 'happy', 360, 230], ['mob:alarm', 'smug', 570, 250], ['mob:alarm', 'hurt', 800, 230]], say: [[2, '얘 안 일어나. 우리끼리 먼저 퇴근하자']] },
+    { bg: 'room', cap: '11시', who: [['korong', 'wow', 320, 360], ['naengi', 'smug', 800, 360]], say: [[0, '왜 아무도 안 깨웠어?!'], [1, '다섯 명이 깨웠어']] },
+  ]],
+  ['월요일이 왔다', [
+    { bg: 'night', cap: '일요일 밤', who: [['korong', 'wow', 300, 340], ['mob:monday', 'happy', 800, 320]], say: [[0, '벌써 왔어?'], [1, '나 매주 오는데']] },
+    { bg: 'night', who: [['hwik', 'mad', 300, 390], ['mob:monday', 'smug', 800, 320]], say: [[0, '돌아가! 이번 주는 안 받아!'], [1, '착불이에요']] },
+    { bg: 'room', who: [['mungchi', 'happy', 300, 430], ['mob:monday', 'cry', 800, 320]], say: [[0, '밥은 먹고 다녀?'], [1, '...그런 말은 처음 들어요']] },
+    { bg: 'room', cap: '그 주 금요일', who: [['mob:monday', 'happy', 210, 260], ['mungchi', 'happy', 480, 380], ['naengi', 'mad', 850, 350]], say: [[2, '그래서 아직도 월요일이라고?']] },
+  ]],
+  ['회의를 줄이는 회의', [
+    { bg: 'office', who: [['kko', 'mad', 300, 410], ['korong', 'happy', 800, 330]], say: [[0, '회의가 너무 많습니다'], [1, '드디어 아셨어요?']] },
+    { bg: 'office', who: [['kko', 'happy', 300, 410], ['mob:meeting', 'happy', 790, 300]], say: [[0, '그래서 회의를 줄이는 회의를 하겠습니다']] },
+    { bg: 'office', cap: '네 시간 뒤', who: [['korong', 'cry', 280, 320], ['kko', 'smug', 800, 410]], say: [[0, '그래서 결론이 뭐예요?'], [1, '다음 회의 날짜가 나왔습니다']] },
+    { bg: 'night', cap: '밤 열 시', who: [['korong', 'sleep', 230, 210], ['mob:meeting', 'cry', 590, 290], ['kko', 'happy', 900, 360]], say: [[1, '저... 저도 이제 집에 가고 싶어요']] },
+  ]],
+  ['1이 안 없어져', [
+    { bg: 'room', who: [['hwik', 'cry', 300, 390], ['mob:unread', 'happy', 800, 290]], say: [[0, '보냈는데 1이 안 없어져!'], [1, '나 아직 여기 있어']] },
+    { bg: 'room', cap: '3분 뒤', who: [['hwik', 'mad', 300, 390], ['korong', 'smug', 800, 330]], say: [[0, '3분이나 지났어! 무슨 일 난 거야!'], [1, '누구한테 보냈는데?']] },
+    { bg: 'room', who: [['naengi', 'smug', 560, 400]], say: [[0, '나. 봤어. 추워서 손을 못 꺼내겠어']] },
+    { bg: 'room', cap: '둘은 같은 방에 있었다', who: [['hwik', 'wow', 300, 390], ['naengi', 'smug', 800, 360]], say: [[0, '그래서 답은?'], [1, '톡으로 보낼게']] },
+  ]],
+  ['이번 달 카드값', [
+    { bg: 'room', who: [['mob:card', 'happy', 300, 280], ['mungchi', 'wow', 800, 430]], say: [[0, '이번 달 계산서입니다'], [1, '저 별로 안 썼는데요']] },
+    { bg: 'room', who: [['mob:card', 'smug', 300, 280], ['mungchi', 'smug', 800, 430]], say: [[0, '치킨, 치킨, 치킨, 반반 치킨'], [1, '반반은 반만 세야죠']] },
+    { bg: 'room', who: [['mob:card', 'mad', 300, 280], ['mungchi', 'happy', 800, 430]], say: [[0, '그럼 세 마리 반입니다'], [1, '봐, 벌써 줄었잖아']] },
+    { bg: 'room', cap: '문틈으로 누가 들어왔다', who: [['neo', 'happy', 280, 400], ['mungchi', 'wow', 620, 410], ['korong', 'wow', 910, 310]], say: [[0, '제가 대신 내 드릴게요. 이자만 조금...'], [2, '도망쳐!']] },
+  ]],
+  ['금요일 5시 59분', [
+    { bg: 'office', cap: '금요일 오후 5시 59분', who: [['korong', 'happy', 300, 340], ['hwik', 'happy', 800, 380]], say: [[0, '가방 쌌어?'], [1, '나는 벌써 집이야']] },
+    { bg: 'office', who: [['korong', 'wow', 200, 300], ['mob:boss', 'happy', 730, 470]], say: [[1, '잠깐 시간 되나? 별건 아니고']] },
+    { bg: 'office', cap: '별거였다', who: [['korong', 'cry', 280, 320], ['mob:paper', 'happy', 560, 240], ['mob:paper', 'mad', 830, 290]], say: [[2, '저희도 주말엔 쉬고 싶어요']] },
+    { bg: 'night', cap: '밤 열한 시', who: [['mob:boss', 'cry', 330, 450], ['korong', 'cry', 860, 310]], say: [[0, '집에 가면 나 혼자라서...'], [1, '...치킨 시킬까요?']] },
+  ]],
+  ['전설의 뼈다귀', [
+    { bg: 'room', who: [['neo', 'happy', 290, 410], ['korong', 'happy', 810, 340]], say: [[0, '열두 번째 강화! 확률은 25%!'], [1, '딱 한 번만']], prop: [['bone', 550, 640, 12]] },
+    { bg: 'room', cap: '뚝', who: [['neo', 'wow', 290, 410], ['korong', 'wow', 810, 340]], say: [[0, '어라'], [1, '방금 뚝이라고 했어?']] },
+    { bg: 'room', who: [['neo', 'smug', 290, 410], ['korong', 'mad', 810, 340]], say: [[0, '이번엔 진짜 감이 왔어요'], [1, '아까도 그랬잖아']] },
+    { bg: 'field', cap: '한 달 뒤', who: [['korong', 'happy', 290, 340], ['naengi', 'smug', 810, 360]], say: [[0, '이게 그 전설의 뼈다귀야'], [1, '이쑤시개인데']] },
+  ]],
+  ['퇴근길', [
+    { bg: 'dusk', who: [['hwik', 'cry', 300, 380], ['korong', 'cry', 800, 330]], say: [[0, '오늘 어땠어?'], [1, '알람한테 지고, 월요일한테 맞았어']] },
+    { bg: 'dusk', who: [['mungchi', 'happy', 300, 430], ['kko', 'cry', 800, 400]], say: [[0, '그래도 점심은 내가 이겼어'], [1, '저는 말할 사람이 없었습니다']] },
+    { bg: 'dusk', who: [['manse', 'happy', 310, 430], ['naengi', 'smug', 810, 350]], say: [[0, '나는 1726년에 첫 출근을 했는데 말이다'], [1, '지각했지?']] },
+    { bg: 'night', cap: '다들 잠든 뒤', who: [['korong', 'sleep', 160, 190], ['mungchi', 'sleep', 380, 300], ['hwik', 'sleep', 580, 270], ['naengi', 'sleep', 750, 260], ['manse', 'smug', 950, 290]], say: [[4, '다들 고생했다']] },
+  ]],
+];
+/** The books in the order they are read; a comic's number is its place here. */
+export const BOOKS = [['평원 사수 대작전', TOONS], ['출근은 했는데', WORK]];
+export const ALL = BOOKS.flatMap(([book, l]) => l.map(t => [...t, book]));

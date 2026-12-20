@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>코롱이 사냥터</title>
+<meta name="description" content="월요일, 카드값, 읽씹을 뼈다귀로 때려잡는 모험. 마지막에는 부장님이 기다린다">
+<link rel="canonical" href="https://dungsk.github.io/kolong/hunt.html">
+<meta property="og:title" content="코롱이 사냥터"><meta property="og:description" content="월요일, 카드값, 읽씹을 뼈다귀로 때려잡기. 부장님은 맨 끝에 있음"><meta property="og:type" content="website"><meta property="og:url" content="https://dungsk.github.io/kolong/hunt.html"><meta property="og:image" content="https://dungsk.github.io/kolong/rooms/hunt-og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#8fd0f7">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/hunt.css">
+<script defer src="../kolong-arcade/stat.js?v=7"></script>
+<script type="module" src="js/hunt/app.js"></script>
+</head>
+<body class="title">
+<canvas id="cv" tabindex="-1" aria-label="사냥터 화면"></canvas>
+<header id="hud">
+<a href="./" aria-label="평원으로">‹</a>
+<div id="me"><b aria-label="레벨" id="lv">1</b><div class="bars"><div class="bar hp"><i id="hp"></i><span id="hpn"></span></div><div class="bar xp"><i id="xp"></i></div></div></div>
+<button type="button" id="bag"><span id="coin">0</span>가방</button>
+<p id="quest"></p>
+</header>
+<div id="bossbar" hidden><span id="bossn"></span><div class="bar"><i id="bosshp"></i></div></div>
+<p id="place" hidden></p><p id="toast" role="status" hidden></p>
+<button type="button" id="go" hidden></button>
+<div id="pad">
+<div id="way" role="group" aria-label="움직이기"><span id="wl">‹</span><span id="wr">›</span></div>
+<div id="acts"><button type="button" data-k="food" class="food">밥 <b id="food">3</b></button><button type="button" data-k="skill" id="skillb"><span id="skill">구르기</span></button><button type="button" data-k="jump" class="jump">점프</button><button type="button" data-k="hit" class="hit">퍽</button></div>
+</div>
+<section id="title">
+<h1>코롱이<br>사냥터</h1>
+<p>월요일이 너무 많다.<br>뼈다귀를 들자.</p>
+<button type="button" id="start">때리러 가기</button>
+<small>컴퓨터는 방향키로 움직이고 Z 때리기, X 스킬, C 밥, 위쪽 키로 점프</small>
+</section>
+<section id="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle" tabindex="-1" hidden>
+<button type="button" id="close" aria-label="닫기">×</button>
+<header><img id="face" alt="" hidden><h2 id="ptitle"></h2></header>
+<div id="pbody"></div>
+</section>
+</body>
+</html>

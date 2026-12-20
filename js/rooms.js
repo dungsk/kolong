@@ -6,6 +6,7 @@ const desk = (id, name, say, at = `${id}.html`) => [id, name, say, `../kolong-de
 const rest = (id, name, say) => [id, name, say, `../kolong-meditation/meong.html#${id}`, `rooms/${id}.webp`];
 export const FLOORS = [
   ['친구 부르는 층', [
+    ['hunt', '코롱이 사냥터', '월요일 때려잡고 부장님까지', 'hunt.html', 'rooms/hunt.webp'], ['toon', '만화 자판기', '고르면 네 컷이 떨어짐', 'toon.html', 'rooms/toon.webp'], ['work', '출근은 했는데', '만화 새 시즌 여덟 편', 'friends.html#9', 'rooms/work.webp'],
     ['board', '보드게임방', '혼자 머리 쓰는 스무 판', '../kolong-brain/board.html', 'rooms/board.webp'], ['omok', '오목 한 판', '휙이, 냉이, 만세가 상대', '../kolong-brain/board.html#omok', 'rooms/omok.webp'],
     ['menu', '오늘 뭐 먹지', '세 번 싫다고 하면 화냄', '../kolong-lunch/menu.html', 'rooms/menu.webp'], ['coffee', '커피 누가 사', '사다리 타기', '../kolong-lunch/menu.html#pay', 'rooms/coffee.webp'],
     ['friends', '평원 사수 대작전', '친구들이 나오는 네 컷 만화', 'friends.html', 'rooms/friends.webp'], ['who', '나는 이 중에 누구', '단톡방 답장 여덟 번', 'who.html', 'rooms/who.webp'],
