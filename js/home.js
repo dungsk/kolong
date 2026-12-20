@@ -29,6 +29,9 @@ function news() {
   const kinds = peek().map(n => readInput(n.text)?.kind), memos = kinds.filter(k => k === 'memo').length, links = kinds.filter(k => k === 'links').length;
   $('dueBadge').hidden = !due; $('dueBadge').textContent = due;
   $('studyLine').textContent = due ? `복습할 것 ${due}개` : todo + links ? `볼 것 ${todo + links}개` : '영상 보고 한 줄씩';
+  let book = null; try { book = JSON.parse(localStorage.getItem('kolong-school-v1')); } catch (e) {}
+  const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, pages = Object.values(book?.skills || {}).filter(s => s?.lv && s.due <= today).length;
+  if (pages) $('moneyLine').textContent = `오늘 복습 ${pages}장`;
   $('memoLine').textContent = memos ? `새 메모 ${memos}개` : '적어 둔 것 찾기';
 }
 

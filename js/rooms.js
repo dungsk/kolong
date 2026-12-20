@@ -22,6 +22,7 @@ export const FLOORS = [
     game('ramen', '한밤의 라면집', '손님이 화나기 전에'), game('fish', '코롱이 낚시', '뭐가 걸릴지 모름'), game('wrap', '뽁뽁이', '그냥 터뜨리기'), game('run', '명품 오픈런', '문 열리면 뛰기'), game('house', '코롱이 임장', '하자 셋 찾아내기'), game('stock', '어깨 걸어~', '진짜 코스피 맞추기'), game('smash', '다 박살내기', '싫은 것 15초 박살'),
   ]],
   ['돈 세는 층', [
+    ['school', '너 사장 시험', '등기부 여덟 문제', '../kolong-money/school.html#exam-home', 'rooms/school.webp'], ['ledger', '꼬대표 시험', '진짜 회사 장부 여덟 문제', '../kolong-money/school.html#exam-stock', 'rooms/ledger.webp'],
     money('clone', '투자 분신술', '내 버릇 배운 분신이 시험'), money('buy', '살까 말까', '진짜 장부 보고 몰빵'), ['rocket', '급등주 찾기', '차트 넷 중 하나는 두 배', '../kolong-money/buy.html#rocket', 'rooms/rocket.webp'],
     money('chart', '차트 점쟁이', '골든크로스면 오를까'), money('lotto', '로또 계산기', '1등까지 몇 년'), money('nag', '잔소리 계산서', '들은 말에 값 매기기'),
     money('jar', '적금 계산기', '이자가 붕어빵 몇 마리'), money('apt', '청약 가점 계산기', '나는 몇 층일까'), money('quit', '사표 계산기', '며칠 버틸 수 있나'),
