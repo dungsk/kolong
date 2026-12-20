@@ -87,14 +87,16 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:poi
 #mall::before{content:"";position:absolute;inset:0 0 auto;height:28px;background:repeating-linear-gradient(90deg,#8f3f69 0 28px,var(--milk) 28px 56px);border-bottom:2px solid var(--navy)}
 #mall canvas{position:absolute;right:6px;bottom:4px;width:min(78%,280px);height:auto;cursor:inherit}
 
-#daily{display:grid;gap:8px 40px}
-#daily h2+img{display:none}
-#daily ul{margin:0;padding:0;list-style:none}
-#daily li+li{border-top:1px solid color-mix(in srgb,var(--ink),transparent 82%)}
-#daily a{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 14px;align-items:center;padding:11px 0}
-#daily li img{grid-row:1/3;width:52px;height:52px;border-radius:16px}
-#daily li b{font-size:1.12rem;font-weight:700;line-height:1.3;align-self:end}
-#daily li span{font-size:.95rem;opacity:.82;align-self:start}
+#daily ul,#shelves ul{margin:0;padding:0;list-style:none}
+#daily ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#daily .tile{min-height:148px;height:100%;padding:14px 16px}
+#daily .tile img{right:8px;bottom:8px;width:84px;height:78px;object-position:100% 100%}
+#shelves{display:grid;gap:34px;margin-top:38px}#shelves section{position:relative}
+#shelves h3{margin:0;padding:22px 96px 12px 0;border-bottom:3px solid var(--ink);font-size:1.4rem;font-weight:800;letter-spacing:-.04em}
+#shelves section>img{position:absolute;right:4px;top:-14px;width:84px;height:84px;object-fit:contain;object-position:50% 100%}
+#shelves li{border-bottom:1px solid color-mix(in srgb,var(--ink),transparent 78%)}
+#shelves a{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;min-height:52px;padding:12px 0}
+#shelves b{min-width:5.2em;font-size:1.12rem;font-weight:700}#shelves span{font-size:.97rem;opacity:.85}
 footer{margin-top:30px;font-size:.9rem;opacity:.85}
 footer p{margin:0 0 4px}
 
@@ -115,8 +117,8 @@ footer p{margin:0 0 4px}
   #mall{grid-column:1/-1;padding-top:56px}
   #mall canvas{width:420px;right:28px}
   #arcade{padding:32px 34px}#arcade ul{grid-template-columns:repeat(3,1fr)}
-  #daily{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
-  #daily h2+img{display:block;width:260px;margin:24px 0 0}
+  #daily ul{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}#daily .tile{min-height:190px}#daily .tile img{width:116px;height:108px}
+  #shelves{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;margin-top:56px}
 }
 
 /* ---------- windows over the page ---------- */
