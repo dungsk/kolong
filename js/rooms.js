@@ -6,6 +6,8 @@ const desk = (id, name, say, at = `${id}.html`) => [id, name, say, `../kolong-de
 const rest = (id, name, say) => [id, name, say, `../kolong-meditation/meong.html#${id}`, `rooms/${id}.webp`];
 export const FLOORS = [
   ['친구 부르는 층', [
+    ['board', '보드게임방', '혼자 머리 쓰는 스무 판', '../kolong-brain/board.html', 'rooms/board.webp'], ['omok', '오목 한 판', '휙이, 냉이, 만세가 상대', '../kolong-brain/board.html#omok', 'rooms/omok.webp'],
+    ['menu', '오늘 뭐 먹지', '세 번 싫다고 하면 화냄', '../kolong-lunch/menu.html', 'rooms/menu.webp'], ['coffee', '커피 누가 사', '사다리 타기', '../kolong-lunch/menu.html#pay', 'rooms/coffee.webp'],
     ['friends', '평원 사수 대작전', '친구들이 나오는 네 컷 만화', 'friends.html', 'rooms/friends.webp'], ['who', '나는 이 중에 누구', '단톡방 답장 여덟 번', 'who.html', 'rooms/who.webp'],
     ['island', '사주 무인도', '친구 여섯 중 한 명만 남음', '../kolong-saju/island.html', 'rooms/island.webp'], ['quick', '번개 등기부', '도장 찍어? 튀어?', '../kolong-visit/quick.html', 'rooms/quick.webp'],
     ['hall', '코롱 테스트관', '친구랑 할 것만 모음', '../kolong-saju/test.html', 'rooms/hall.webp'], ['card', '사주 카드 뽑기', '전설이 나올 확률 1%', '../kolong-saju/card.html', 'rooms/card.webp'],
