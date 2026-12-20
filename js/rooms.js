@@ -5,6 +5,11 @@ const money = (id, name, say, file = id) => [id, name, say, `../kolong-money/${f
 const desk = (id, name, say, at = `${id}.html`) => [id, name, say, `../kolong-desk/${at}`, `rooms/${id}.webp`];
 const rest = (id, name, say) => [id, name, say, `../kolong-meditation/meong.html#${id}`, `rooms/${id}.webp`];
 export const FLOORS = [
+  ['친구 부르는 층', [
+    ['hall', '코롱 테스트관', '친구랑 할 것만 모음', '../kolong-saju/test.html', 'rooms/hall.webp'], ['card', '사주 카드 뽑기', '전설이 나올 확률 1%', '../kolong-saju/card.html', 'rooms/card.webp'],
+    ['balance', '밸런스 저울', '친구가 내 답 맞히기', '../kolong-saju/balance.html', 'rooms/balance.webp'], ['party', '체질 회식', '고깃집에서 들키는 체질', '../kolong-sasang/party.html', 'rooms/party.webp'],
+    ['next', '내년의 나한테 문자', '2027년 열두 달 스포', '../kolong-saju/next.html', 'rooms/next.webp'], ['deed', '계약서 탐정', '등기부에서 함정 찾기', '../kolong-visit/deed.html', 'rooms/deed.webp'],
+  ]],
   ['웃긴 게임 층', [
     game('pipe', '어디가 막혔지', '관 돌려서 요청 보내기'), game('sniff', '돈 냄새 탐지기', '모래밭에서 지갑 찾기'), game('plate', '까먹기 전에', '떨어지기 직전에 돌리기'), game('boat', '욕심은 바다로', '기능 버리고 출시하기'), game('montage', '코롱이 몽타주', '안 보고 그려서 수배하기'), game('slice', '구독 썰기', '안 쓰는 구독 싹둑'), game('mochi', '떡메 치기', '박자 맞춰 쿵덕'),
     game('bug', '버그 아니고 기능입니다', '코드 갉아 먹는 벌레 잡기'), game('stone', '돌멩이 장사', '돌을 얼마에 팔까'), game('rush', '정신없는 3초', '3초짜리 게임이 계속'),
